@@ -334,6 +334,16 @@ label.chk{flex-direction:row;gap:12px;align-items:flex-start}
 .hwp .k5{top:var(--t6,971px)}.hwp .c47{font-weight:700;font-size:26.67px;letter-spacing:var(--ls7,.03em)}
 .hwp .k6{top:var(--t7,1003px)}.hwp .c48,.hwp .c15{font-size:16px;letter-spacing:var(--ls8,.0em)}
 .hwp .k7{top:var(--t8,1036px)}.hwp .k7 .c44{letter-spacing:var(--ls9,.05em)}
+.ledsheet{padding:40px 38px;min-height:1123px;height:1123px;position:relative;font-size:12px}
+.ls-h{font-size:24px!important;text-align:center;margin:0 0 6px!important;letter-spacing:.3em}.ls-sub2{text-align:center;color:#444;font-size:12.5px;margin-bottom:14px}
+.ledsheet table{width:100%;border-collapse:collapse;table-layout:fixed}.ledsheet th,.ledsheet td{border:1px solid #333;padding:5px 5px;font-size:11.5px;text-align:center;white-space:normal!important;word-break:keep-all;overflow:visible!important;text-overflow:clip!important;height:auto!important}
+.ledsheet th{background:#eceff5;font-weight:700}.ls-info{margin-bottom:12px}.ls-info th{width:13%}.ls-info td{width:20%}
+.ledsheet td.n{font-variant-numeric:tabular-nums}.ledsheet td.b{font-weight:700}.ledsheet td.l{text-align:left}.ledsheet .ls-r{color:#c0143c}
+.ls-sum{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #333;margin-bottom:12px}.ls-sum>div{padding:8px 10px;border-left:1px solid #333;text-align:center}.ls-sum>div:first-child{border-left:0}
+.ls-sum span{display:block;font-size:11px;color:#444}.ls-sum b{font-size:15px}.ls-sub td{background:#f7f7f7}.ls-m{font-size:10.5px;color:#666}
+.ls-start td{background:#faf6ea;font-weight:700}.ls-tot td{background:#eceff5;font-weight:700}.ls-empty{padding:30px!important;color:#666}
+.ls-foot{position:absolute;left:38px;right:38px;bottom:26px;text-align:right;font-size:11px;color:#555}
+.ls-opt{flex-wrap:wrap;gap:6px;align-items:center}.ls-d{display:inline-flex;align-items:center;gap:4px;font-size:13px}.ls-d .inp{width:150px}
 .sheet{--paper:#ffffff;--ink:#111111;--rule:#222222;--head:#e9e4ee;--soft:#f6f3f8;width:794px;min-height:1050px;margin:0 auto;background:var(--paper);color:var(--ink);padding:44px 40px;font-family:"Malgun Gothic","Noto Sans KR",sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.12)}
 .sheet h2{text-align:center;font-size:30px;letter-spacing:.6em;margin:0 0 4px;padding-left:.6em;font-weight:800}
 .sheet .unit{text-align:right;font-size:12px;margin:0 0 6px}
@@ -855,7 +865,7 @@ function viewUnit(id,ledger){var u=S.u[id];if(!u)return '<div class="card empty"
    (e&&!u.terminate?'<p class="note">계약기간 '+termOf(u)+'개월(입주일~만기일) 기준으로 '+(isRenewed(u,e)?'묵시적갱신된 ':'')+'현재 만기를 계산합니다. 만기 3개월 전부터 만기 알림에 표시됩니다.'+(u.implied&&u.prevExpiry?' (만기 알림에서 갱신 체크: '+esc(u.prevExpiry)+' → '+esc(u.expiry)+')':'')+'</p>':'')+'</div>';
   var tDue=0,tPaid=0;rs.forEach(function(r){if(rowDue(r)>0)tDue+=rowDue(r);tPaid+=rowPaid(r)});
   h+='<div class="card" id="ledger"><div class="card-h"><h3>월세 및 관리비 입금 현황<span class="sub">'+rs.length+'건</span></h3>'+
-   '<button type="button" class="btn sm" data-act="sort">'+(S.asc?"오래된 순":"최신 순")+'</button>'+
+   '<button type="button" class="btn sm" data-act="sort">'+(S.asc?"오래된 순":"최신 순")+'</button><button type="button" class="btn sm" data-act="led-print" data-u="'+id+'" title="기간을 골라 이 호실의 입출금 내역을 PDF·이미지로 저장">🖨 내역 뽑기</button>'+
    (S.canWrite?'<button type="button" class="btn sm p" data-act="add-row" data-u="'+id+'">+ 다음 청구</button><button type="button" class="btn sm" data-act="add-blank" data-u="'+id+'">+ 빈 줄</button>':'')+'</div>'+
    '<div class="sumrow">'+
    (+u.carry?'<div class="sbox"><span class="l">이월 금액</span><span class="n num">'+won(u.carry)+'</span></div>':'')+
@@ -1147,6 +1157,8 @@ function hugSheet(bid){var b=S.b[bid];if(!b)return "";var c=hugCalc(bid),sd=c.sd
     (hugPub(b)?'공시가격 '+won(hugPub(b))+' × 140% = '+won(hugPub(b)*1.4)+'<br>':'')+
     '외국인·101호 외 공실은 '+won(HUG_FRN)+'원, 101호 공실은 '+won(HUG_101)+'원으로 넣었습니다. 참고용이며 실제 심사 결과와 다를 수 있습니다.</p></div>';
   return h}
+document.addEventListener("change",function(e){var t=e.target;if(!PM||PM.kind!=="led"||!t||(t.id!=="ls-from"&&t.id!=="ls-to"))return;var v=normDate?normDate(t.value):t.value;
+  if(t.id==="ls-from")PM.from=v||"";else PM.to=v||"";if(PM.from&&PM.to&&PM.from>PM.to){var x=PM.from;PM.from=PM.to;PM.to=x}renderPrint()});
 document.addEventListener("focusout",function(e){var t=e.target;if(!t||!t.getAttribute)return;var k=t.getAttribute("data-hf"),sd=t.getAttribute("data-sd");
   if(k){var v=t.innerText.replace(/\s+$/,"").replace(/^\s+/,"");if((S.hf||{})[k]===v)return;S.hf=Object.assign({},S.hf||{});S.hf[k]=v;var o=Object.assign({},S.hf);save("meta/hugform",function(){return S.db.doc("meta/hugform").set(o)});if($("#pm"))confFit($("#pm"))}
   else if(t.getAttribute("data-ca")){var cb=t.getAttribute("data-ca"),cv=t.innerText.trim();if(S.b[cb]&&(S.b[cb].confAddr||"")!==cv)saveBld(cb,{confAddr:cv})}
@@ -1207,7 +1219,33 @@ function confSheet(bid){var b=S.b[bid];if(!b)return "";var f=S.hf||{},rs=confRow
         {ho:String(u.ho||"").replace(/\s*호$/,""),signH:cfE(u.id,cfDot(u.signDate),"data-sd"),p1:cfDot(u.moveIn),p2:cfDot(u.expiry),dep:[e||"",v?m:""],name:u.name||"",etc:u.foreign?"외국인":""}});
     while(rows.length<5)rows.push({ho:"",signH:"",p1:"",dep:["",""],name:"",etc:""});
     return '<div class="sheet confsheet"'+(pi===0?' id="sheet"':'')+'>'+confPage({addr:addr,y:TODAY.getFullYear(),m:TODAY.getMonth()+1,dd:TODAY.getDate(),f:f,rows:rows,ed:ed})+'</div>'}).join('<div style="height:18px"></div>')}
-function sheetHtml(bid,kind){if(kind==="hug")return hugSheet(bid);if(kind==="conf")return confSheet(bid);var b=S.b[bid];if(!b)return "";var m=S.m[bid]||{price:b.price,loan:b.loan,rate:b.rate,rows:[]};
+/* ---------- 호실 입출금 내역 (기간 선택) ---------- */
+function ledKey(r){return r.sub?(r.rDate||r.due||""):(r.due||r.rDate||"")}
+function ledRange(p){var t=fd(TODAY),y=TODAY.getFullYear(),am=function(n){var d=new Date(TODAY);d.setMonth(d.getMonth()-n);d.setDate(d.getDate()+1);return fd(d)};
+  return p==="all"?["",""]:p==="year"?[y+"-01-01",t]:p==="last"?[(y-1)+"-01-01",(y-1)+"-12-31"]:p==="m3"?[am(3),t]:p==="m6"?[am(6),t]:p==="m12"?[am(12),t]:["",""]}
+function lsAmt(v){return v<0?'선납 '+won(-v):won(v)}
+function ledSheet(uid){var u=S.u[uid];if(!u)return "";var b=S.b[u.bid]||{},from=PM.from||"",to=PM.to||"";
+  var rs=rows(uid).map(function(r,i){return {r:r,i:i,k:ledKey(r)}}).sort(function(a,b){return a.k===b.k?a.i-b.i:(a.k<b.k?-1:1)});
+  var before=rs.filter(function(o){return from&&o.k&&o.k<from}),inr=rs.filter(function(o){return (!from||!o.k||o.k>=from)&&(!to||!o.k||o.k<=to)&&!(from&&!o.k)});
+  var start=(+u.carry||0)+before.reduce(function(s,o){return s+rowUnpaid(o.r)},0),run=start,tDue=0,tPaid=0;
+  var lines=inr.map(function(o){var r=o.r,due=r.sub?0:rowDue(r),paid=rowPaid(r);run+=rowUnpaid(r);if(due>0&&!isFuture(r))tDue+=due;tPaid+=paid;
+    var note=r.note==="자동 청구"?"":(r.note||""),fut=!r.sub&&isFuture(r)&&due>0;
+    return '<tr'+(r.sub?' class="ls-sub"':'')+'><td>'+(r.sub?'<span class="ls-m">추가 입금</span>':esc(r.due||""))+'</td><td class="n">'+(r.sub||!+r.rent?'':won(r.rent))+'</td><td class="n">'+(r.sub||!+r.mgmt?'':won(r.mgmt))+'</td><td class="n b">'+(due?won(due)+(fut?'<br><span class="ls-m">청구 예정</span>':''):'')+'</td>'+
+      '<td>'+esc(r.rDate||r.mDate||"")+'</td><td class="n b">'+(paid?won(paid):'')+'</td><td>'+esc(r.rType||r.mType||"")+'</td><td class="l">'+esc(note)+'</td><td class="n'+(run>0?' ls-r':'')+'">'+lsAmt(run)+'</td></tr>'});
+  var per="전체 기간";if(from||to)per=(from||"처음")+" ~ "+(to||"오늘");
+  var head='<table class="ls-t"><colgroup><col style="width:12%"><col style="width:10%"><col style="width:9%"><col style="width:11%"><col style="width:12%"><col style="width:11%"><col style="width:9%"><col style="width:15%"><col style="width:11%"></colgroup>'+
+    '<thead><tr><th>청구일</th><th>월세</th><th>관리비</th><th>청구 합계</th><th>입금일</th><th>입금액</th><th>입금 방법</th><th>비고</th><th>미납 누계</th></tr></thead><tbody>';
+  var top='<h2 class="ls-h">입출금 내역</h2><div class="ls-sub2">'+esc(b.name||"")+' '+esc(u.ho||"")+' · 조회 기간 '+esc(per)+'</div>'+
+    '<table class="ls-info"><tr><th>건물 · 호실</th><td>'+esc((b.name||"")+" "+(u.ho||""))+'</td><th>임차인</th><td>'+esc(u.name||"공실")+'</td><th>보증금</th><td class="n">'+won(u.deposit)+'</td></tr>'+
+    '<tr><th>월세 · 관리비</th><td class="n">'+won(u.rent)+' · '+won(u.mgmt)+'</td><th>차임일</th><td>'+(+u.payDay?'매월 '+(+u.payDay)+'일':'')+'</td><th>계약 기간</th><td>'+esc((u.moveIn||"")+(u.expiry?" ~ "+u.expiry:""))+'</td></tr></table>'+
+    '<div class="ls-sum"><div><span>기간 전 미납</span><b>'+lsAmt(start)+'</b></div><div><span>기간 청구 합계</span><b>'+won(tDue)+'</b></div><div><span>기간 입금 합계</span><b>'+won(tPaid)+'</b></div><div class="'+(run>0?'ls-r':'')+'"><span>'+(to&&to<fd(TODAY)?to+' 기준 미납':'현재 미납')+'</span><b>'+lsAmt(run)+'</b></div></div>';
+  var startRow=from?'<tr class="ls-start"><td colspan="8">'+esc(from)+' 이전 미납'+(+u.carry?' (이월 금액 포함)':'')+'</td><td class="n'+(start>0?' ls-r':'')+'">'+lsAmt(start)+'</td></tr>':(+u.carry?'<tr class="ls-start"><td colspan="8">이월 금액</td><td class="n">'+won(u.carry)+'</td></tr>':'');
+  var pages=[],first=22,next=32,i=0;if(!lines.length)pages.push([]);while(i<lines.length){var n=pages.length?next:first;pages.push(lines.slice(i,i+n));i+=n}
+  var tot='<tr class="ls-tot"><td>합계</td><td></td><td></td><td class="n b">'+won(tDue)+'</td><td></td><td class="n b">'+won(tPaid)+'</td><td></td><td></td><td class="n b'+(run>0?' ls-r':'')+'">'+lsAmt(run)+'</td></tr>';
+  return pages.map(function(pg,pi){return '<div class="sheet ledsheet"'+(pi===0?' id="sheet"':'')+'>'+(pi===0?top:'<div class="ls-sub2">'+esc(b.name||"")+' '+esc(u.ho||"")+' 입출금 내역 (계속) · '+esc(per)+'</div>')+
+    head+(pi===0?startRow:'')+(pg.length?pg.join(""):'<tr><td colspan="9" class="ls-empty">이 기간에는 청구·입금 내역이 없습니다.</td></tr>')+(pi===pages.length-1?tot:'')+'</tbody></table>'+
+    '<div class="ls-foot">출력일 '+fd(TODAY)+(pages.length>1?' · '+(pi+1)+' / '+pages.length+'쪽':'')+'</div></div>'}).join('<div style="height:18px"></div>')}
+function sheetHtml(bid,kind){if(kind==="led")return ledSheet(PM.uid);if(kind==="hug")return hugSheet(bid);if(kind==="conf")return confSheet(bid);var b=S.b[bid];if(!b)return "";var m=S.m[bid]||{price:b.price,loan:b.loan,rate:b.rate,rows:[]};
   var src=kind==="mk"?m:b,rs=kind==="mk"?(m.rows||[]):curRows(bid),c=calc(src.price,src.loan,src.rate,rs);
   var f1=function(v){return (+v)?man(v):""},ph=S.ph[bid];
   var right=[["보증금 합계",man(c.dep)],["월세 합계",man(c.rent)],["월 이자",man(Math.round(c.mi*10)/10)],["월 순수익",man(Math.round(c.net*10)/10)],["연 수익률",c.y==null?"-":pct(c.y)]];
@@ -1239,17 +1277,19 @@ function openPrint(bid,kind){PM={bid:bid,kind:kind};renderPrint();if(S.ph[bid]==
 function renderPrint(){var old=$("#pm");if(old)old.remove();if(!PM)return;var b=S.b[PM.bid];if(!b)return;var m=S.m[PM.bid]||{};
   var foot=(PM.kind==="mk"?m.footer:b.footer)||"";
   var d=document.createElement("div");d.id="pm";d.className="pm-bg";d.setAttribute("role","dialog");d.setAttribute("aria-label","인쇄용 매물장");
-  var hg=PM.kind==="hug"||PM.kind==="conf",cf=PM.kind==="conf";
-  d.innerHTML='<div class="pm-card"><div class="pm-h"><b>'+esc(b.name)+' · '+(cf?"허그 확인서":hg?"허그 보증보험 검토":PM.kind==="mk"?"매물장 시세":"매물장")+'</b>'+
+  var hg=PM.kind==="hug"||PM.kind==="conf"||PM.kind==="led",cf=PM.kind==="conf",ld=PM.kind==="led",lu=ld?S.u[PM.uid]||{}:{};
+  d.innerHTML='<div class="pm-card"><div class="pm-h"><b>'+esc(b.name)+' · '+(ld?esc(lu.ho||"")+" 입출금 내역":cf?"허그 확인서":hg?"허그 보증보험 검토":PM.kind==="mk"?"매물장 시세":"매물장")+'</b>'+
    (hg?'':'<button type="button" class="btn sm" data-act="pm-kind">'+(PM.kind==="mk"?"현재 매물장 보기":"시세 보기")+'</button>')+
    '<button type="button" class="btn sm p" data-act="pm-pdf">PDF로 저장</button><button type="button" class="btn sm" data-act="pm-png">이미지로 저장</button><button type="button" class="btn sm ghost" data-act="pm-close" aria-label="닫기">✕ 닫기</button></div>'+
-   (cf?'<div class="pm-opt"><button type="button" class="btn sm" data-act="cf-edit" aria-pressed="false">✏ 수정 모드</button><span id="cf-tip">밑줄 친 칸(계약체결일·주소지·확인자)은 눌러서 바로 고칠 수 있고 저장됩니다. 계약기간·보증금·임차인 성명·기타 같은 나머지는 수정 모드를 켜고 고치세요.</span></div>':hg?'<div class="pm-opt"><button type="button" class="btn sm'+(hugNoName()?" p":"")+'" data-act="pm-noname" aria-pressed="'+hugNoName()+'">'+(hugNoName()?"☑":"☐")+' 임차인 이름 숨기기</button><span>PDF로 저장한 뒤 열어서 인쇄하면 A4 한 장에 맞게 나옵니다.</span></div>':'<div class="pm-opt"><label for="pm-foot">하단 문구</label><input class="inp" id="pm-foot" value="'+esc(foot)+'" placeholder="예: 연락처 010-0000-0000"'+(S.canWrite?"":" readonly")+'><span>저장한 PDF를 열어 인쇄하면 A4 한 장에 맞게 나옵니다.</span></div>')+
+   (ld?'<div class="pm-opt ls-opt"><span><b>기간</b></span>'+[["all","전체"],["year","올해"],["last","작년"],["m3","최근 3개월"],["m6","최근 6개월"],["m12","최근 1년"]].map(function(x){var r=ledRange(x[0]),on=(PM.from||"")===r[0]&&(PM.to||"")===r[1];return '<button type="button" class="btn sm'+(on?" p":"")+'" data-act="ls-pre" data-k="'+x[0]+'">'+x[1]+'</button>'}).join("")+
+     '<label class="ls-d">시작 <input type="date" class="inp" id="ls-from" value="'+esc(PM.from||"")+'"></label><label class="ls-d">끝 <input type="date" class="inp" id="ls-to" value="'+esc(PM.to||"")+'"></label></div>':'')+
+   (ld?'':cf?'<div class="pm-opt"><button type="button" class="btn sm" data-act="cf-edit" aria-pressed="false">✏ 수정 모드</button><span id="cf-tip">밑줄 친 칸(계약체결일·주소지·확인자)은 눌러서 바로 고칠 수 있고 저장됩니다. 계약기간·보증금·임차인 성명·기타 같은 나머지는 수정 모드를 켜고 고치세요.</span></div>':PM.kind==="hug"?'<div class="pm-opt"><button type="button" class="btn sm'+(hugNoName()?" p":"")+'" data-act="pm-noname" aria-pressed="'+hugNoName()+'">'+(hugNoName()?"☑":"☐")+' 임차인 이름 숨기기</button><span>PDF로 저장한 뒤 열어서 인쇄하면 A4 한 장에 맞게 나옵니다.</span></div>':'<div class="pm-opt"><label for="pm-foot">하단 문구</label><input class="inp" id="pm-foot" value="'+esc(foot)+'" placeholder="예: 연락처 010-0000-0000"'+(S.canWrite?"":" readonly")+'><span>저장한 PDF를 열어 인쇄하면 A4 한 장에 맞게 나옵니다.</span></div>')+
    '<div class="pm-body">'+sheetHtml(PM.bid,PM.kind)+'</div></div>';
   document.body.appendChild(d);if(cf){confFit(d);cfFonts().then(function(){if($("#pm")===d)confFit(d)})}}
 var libs=null;
 function loadLibs(){if(libs)return libs;function ld(src){return new Promise(function(res,rej){var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=function(){rej(new Error("load"))};document.head.appendChild(s)})}
   libs=Promise.all([ld("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"),ld("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js")]);libs.catch(function(){libs=null});return libs}
-function exportSheet(fmt){var b=S.b[PM.bid],name=b.name+" "+(PM.kind==="conf"?"허그 확인서":PM.kind==="hug"?"허그 검토":PM.kind==="mk"?"매물장 시세":"매물장");toast("파일을 만드는 중입니다…");
+function exportSheet(fmt){var b=S.b[PM.bid],name=b.name+" "+(PM.kind==="led"?((S.u[PM.uid]||{}).ho||"")+" 입출금 내역"+(PM.from||PM.to?" "+(PM.from||"")+"~"+(PM.to||""):""):PM.kind==="conf"?"허그 확인서":PM.kind==="hug"?"허그 검토":PM.kind==="mk"?"매물장 시세":"매물장");toast("파일을 만드는 중입니다…");
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   var els=[].slice.call(document.querySelectorAll("#pm .sheet"));var pmEl=$("#pm");if(pmEl)pmEl.classList.add("exporting");if(fmt==="png")els=els.slice(0,1);
   (PM.kind==="conf"?cfFonts():Promise.resolve()).then(loadLibs).then(function(){return els.reduce(function(p,el){return p.then(function(a){return window.html2canvas(el,{scale:2,backgroundColor:"#ffffff",useCORS:true}).then(function(cv){return a.concat([cv])})})},Promise.resolve([]))}).then(function(cvs){var cv=cvs[0];
@@ -1614,6 +1654,8 @@ document.addEventListener("click",function(e){
   else if(act==="doc-del"){docDelete(el.getAttribute("data-i"))}
   else if(act==="ph-del"){S.ph[bid]=null;save("photos/"+bid,function(){return S.db.doc("photos/"+bid).delete()});render();toast("건물 사진을 지웠습니다.")}
   else if(act==="print"){openPrint(bid,el.getAttribute("data-k"))}
+  else if(act==="led-print"){var lu2=S.u[uid];if(lu2){PM={bid:lu2.bid,kind:"led",uid:uid,from:"",to:""};renderPrint()}}
+  else if(act==="ls-pre"&&PM){var rg=ledRange(el.getAttribute("data-k"));PM.from=rg[0];PM.to=rg[1];renderPrint()}
   else if(act==="pm-close"){PM=null;renderPrint()}
   else if(act==="cf-edit"){cfEdit(el.getAttribute("aria-pressed")!=="true")}
   else if(act==="pm-noname"){try{localStorage.setItem("namu-hug-name",hugNoName()?"show":"hide")}catch(e){}renderPrint()}

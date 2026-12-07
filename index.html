@@ -340,6 +340,8 @@ label.chk{flex-direction:row;gap:12px;align-items:flex-start}
 .usec.rn h4{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.usec.rn h4 .btn{margin-left:auto}.rn-form{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--surface2);margin:6px 0 10px}
 .rn-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.rn-b{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.rn-b .muted{font-size:12px}
 .rn-pend{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:13px;line-height:1.6}.rn-l{list-style:none;margin:6px 0 0;padding:0}.rn-l li{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line2);font-size:13px}.rn-l .rn-d{font-weight:700}.rn-l li .btn{margin-left:auto}
+.pub-msg{margin:8px 0;padding:8px 12px;border-radius:8px;background:var(--surface2);border:1px solid var(--line);font-size:13px}.pub-msg.ok{border-left:4px solid var(--accent)}
+.pub-key{margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);font-size:13px;line-height:1.6}.pub-kr{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.pub-kr .inp{flex:1;min-width:220px}
 .ledsheet{padding:40px 38px;min-height:1123px;height:1123px;position:relative;font-size:12px}
 .ls-h{font-size:24px!important;text-align:center;margin:0 0 6px!important;letter-spacing:.3em}.ls-sub2{text-align:center;color:#444;font-size:12.5px;margin-bottom:14px}
 .ledsheet table{width:100%;border-collapse:collapse;table-layout:fixed}.ledsheet th,.ledsheet td{border:1px solid #333;padding:5px 5px;font-size:11.5px;text-align:center;white-space:normal!important;word-break:keep-all;overflow:visible!important;text-overflow:clip!important;height:auto!important}
@@ -1454,6 +1456,42 @@ function hugMultiPrice(b){if(!b||!b.hugMulti)return 0;var ru=b.hugRefUnit&&S.u[b
   return (+b.hugRefPrice)/ra*ulist(bid).reduce(function(s2,u){return s2+(+u.area||0)},0)}
 function hugAppr(b){var mp=hugMultiPrice(b);if(mp>0)return mp;return b.hugAppr!=null?(+b.hugAppr||0):(b.hugSrc!=="pub"?(+b.hugPrice||0):0)}
 /* 다세대는 호실마다 공시가격(units.pub)이 있고, 그 합이 건물 공시가격 */
+/* ---------- 주택 공시가격 불러오기 (브이월드 오픈API, 인증키 = meta/apikeys.vworld) ----------
+   주소 → 검색 API(category=parcel)로 PNU → 단독·다가구는 개별주택가격(getIndvdHousingPriceAttr) → buildings.hugPub,
+   다세대(hugMulti)는 공동주택가격(getApartHousingPriceAttr) → 호실 번호가 같은 units.pub. 올해 자료가 없으면 1·2년 전으로 */
+var VW="https://api.vworld.kr";
+function vwGet(url){return new Promise(function(res,rej){var cb="vwcb"+Date.now().toString(36)+Math.floor(Math.random()*1e6),sc=document.createElement("script"),done=false;
+  window[cb]=function(d){done=true;delete window[cb];sc.remove();res(d)};sc.onerror=function(){if(!done){delete window[cb];sc.remove();rej(new Error("연결 실패"))}};
+  sc.src=url+(url.indexOf("?")<0?"?":"&")+"callback="+cb;document.head.appendChild(sc);setTimeout(function(){if(!done){delete window[cb];sc.remove();rej(new Error("응답 없음"))}},12000)})}
+function vwKey(){return (S.keys||{}).vworld||""}
+function vwQ(p){var k=vwKey(),q=[];for(var x in p)q.push(x+"="+encodeURIComponent(p[x]));q.push("key="+encodeURIComponent(k));q.push("domain="+encodeURIComponent(location.origin));return q.join("&")}
+function vwFields(d){var r=d&&(d.indvdHousingPrices||d.apartHousingPrices||d.response||d);var f=r&&(r.field||r.fields||(r.result&&r.result.featureCollection));if(f&&!Array.isArray(f))f=[f];return f||[]}
+function pubAddr(b){var a=String(b.confAddr||b.addr||b.name||"").replace(/번지.*$/,"").trim();if(!/^(경기|서울|인천|부산|대구|광주|대전|울산|세종|강원|충청|충북|충남|전라|전북|전남|경상|경북|경남|제주)/.test(a))a="경기도 "+a;return a}
+function pubPnu(b){return vwGet(VW+"/req/search?"+vwQ({service:"search",request:"search",version:"2.0",size:5,page:1,query:pubAddr(b),type:"address",category:"parcel",format:"json",errorformat:"json"})).then(function(d){
+  var it=d&&d.response&&d.response.result&&d.response.result.items||[];if(d&&d.response&&d.response.status==="ERROR")throw new Error((d.response.error&&d.response.error.text)||"주소 검색 오류");
+  if(!it.length)throw new Error("주소로 필지를 찾지 못했습니다: "+pubAddr(b));return {pnu:it[0].id,addr:(it[0].address&&(it[0].address.parcel||it[0].address.road))||""}})}
+function pubYearTry(path,params,pick){var y=TODAY.getFullYear(),tries=[y,y-1,y-2];
+  function go(i){if(i>=tries.length)return Promise.resolve(null);var p=Object.assign({},params,{stdrYear:tries[i],format:"json",numOfRows:1000,pageNo:1});
+    return vwGet(VW+"/ned/data/"+path+"?"+vwQ(p)).then(function(d){var f=vwFields(d).filter(pick);return f.length?{year:tries[i],rows:f}:go(i+1)})}
+  return go(0)}
+function pubNum(v){return +String(v==null?"":v).replace(/[^\d]/g,"")||0}
+function pubLoad(bid){var b=S.b[bid];if(!b)return;if(!vwKey()){S.pubOpen=bid;render();return}
+  S.pubMsg={bid:bid,t:"불러오는 중…"};render();
+  pubPnu(b).then(function(pi){
+    if(b.hugMulti){return pubYearTry("getApartHousingPriceAttr",{pnu:pi.pnu},function(r){return pubNum(r.pblntfPc)>0}).then(function(res){
+      if(!res)throw new Error("공동주택가격 자료가 없습니다 ("+pi.addr+")");var n=0,miss=[];
+      ulist(bid).forEach(function(u){var h=String(u.ho||"").replace(/\D/g,"");var m=res.rows.filter(function(r){return String(r.hoNm||"").replace(/\D/g,"")===h});
+        if(m.length){var v=pubNum(m[0].pblntfPc);if(v){saveUnit(u.id,{pub:v});n++}}else miss.push(u.ho)});
+      saveBld(bid,{pubYear:res.year,pubAt:fd(TODAY),pubPnu:pi.pnu});
+      S.pubMsg={bid:bid,ok:1,t:res.year+"년 공동주택가격을 "+n+"개 호실에 넣었습니다"+(miss.length?" (못 찾은 호실: "+miss.join(", ")+")":"")+" · "+pi.addr}})}
+    return pubYearTry("getIndvdHousingPriceAttr",{pnu:pi.pnu},function(r){return pubNum(r.housePc)>0}).then(function(res){
+      if(!res)throw new Error("개별주택가격 자료가 없습니다 ("+pi.addr+")");var v=pubNum(res.rows[0].housePc);
+      saveBld(bid,{hugPub:v,pubYear:res.year,pubAt:fd(TODAY),pubPnu:pi.pnu});S.pubMsg={bid:bid,ok:1,t:res.year+"년 개별주택가격 "+won(v)+"원을 공시가격 칸에 넣었습니다 · "+pi.addr}})
+  }).catch(function(e){S.pubMsg={bid:bid,t:"불러오지 못했습니다: "+(e&&e.message||e)+" — 인증키와 브이월드에 등록한 사이트 주소(https://namu-home.github.io)를 확인해 주세요."}}).then(function(){render()})}
+function pubPanel(bid){var h="";if(S.pubMsg&&S.pubMsg.bid===bid)h+='<div class="pub-msg'+(S.pubMsg.ok?' ok':'')+'">'+esc(S.pubMsg.t)+'</div>';
+  if(S.pubOpen===bid)h+='<div class="pub-key"><b>브이월드 인증키</b> 처음 한 번만 넣으면 됩니다. vworld.kr → 오픈API → 인증키 발급(서비스 URL: https://namu-home.github.io)<div class="pub-kr"><input class="inp" id="vw-key" placeholder="인증키 붙여넣기" value="'+esc(vwKey())+'"><button type="button" class="btn sm p" data-act="pub-key" data-b="'+bid+'">저장하고 불러오기</button><button type="button" class="btn sm" data-act="pub-cancel">닫기</button></div></div>';
+  else if(S.canWrite&&vwKey()&&S.pubMsg&&S.pubMsg.bid===bid&&!S.pubMsg.ok)h+='<div class="pub-kr"><button type="button" class="btn sm" data-act="pub-keyedit" data-b="'+bid+'">인증키 바꾸기</button></div>';
+  return h}
 function hugMultiPub(b){if(!b||!b.hugMulti)return 0;var bid=b.id||((S.u[b.hugRefUnit]||{}).bid);if(!bid)return 0;return ulist(bid).reduce(function(s2,u){return s2+(+u.pub||0)},0)}
 function hugPub(b){var mp=hugMultiPub(b);if(mp>0)return mp;return b.hugPub!=null?(+b.hugPub||0):(b.hugSrc==="pub"?(+b.hugPrice||0):0)}
 function hugSrcOf(b){if(b.hugPrelim)return hugPub(b)>0?"pub":"";var a=hugAppr(b),pu=hugPub(b),v=hugValid(b);if(a>0&&(!v||v.ok||!pu))return "appr";if(pu>0)return "pub";return ""}
@@ -1496,8 +1534,8 @@ function hugCard(bid){var b=S.b[bid],c=hugCalc(bid),sd=c.sd,ro=S.canWrite?"":" r
   var cell=function(v,lim){if(lim==null)return '<td class="num muted">'+pc(v)+'</td>';var ok=v<=lim+1e-9;return '<td class="num"><b class="'+(ok?"neg":"pos")+'">'+pc(v)+'</b></td>'};
   var hv=hugValid(b);var verdict=function(ok,mx,who){if(!c.P)return '<span class="tag etc">감정평가액이나 공시가격을 넣어 주세요</span>';if(c.src==="appr"&&hv&&!hv.ok&&(who==="임차인"||hv.lord))return '<span class="tag bad hug-v">감정평가 유효기간 지남</span><small class="muted"> 계산상 '+(ok?"가능":"불가")+'</small>';return '<span class="tag '+(ok?"paid":"bad")+' hug-v">'+(hugExp(bid)?"예상 ":"")+who+' '+(ok?"가능":"불가")+'</span>'+(c.cu?'<small class="muted"> 이 호실 보증금 최대 <b>'+won(mx)+'</b></small>':'')};
   var uo='<option value="">계약 호실 고르기 (없으면 전체 보증금으로 계산)</option>'+ulist(bid).map(function(u){return '<option value="'+u.id+'"'+(c.cu&&c.cu.id===u.id?" selected":"")+'>'+esc(u.ho)+(u.name?" "+esc(u.name):" (공실)")+'</option>'}).join("");
-  var h='<div class="card" id="hug-'+bid+'"><div class="card-h"><h3>허그 보증보험 확인<span class="sub">평택시 · 최근 기준</span></h3><button type="button" class="btn sm t" data-act="print" data-b="'+bid+'" data-k="hug">🖨 인쇄용 양식</button><button type="button" class="btn sm t" data-act="print" data-b="'+bid+'" data-k="conf">📄 확인서</button></div>'+
-    '<div class="hug-in">'+
+  var h='<div class="card" id="hug-'+bid+'"><div class="card-h"><h3>허그 보증보험 확인<span class="sub">평택시 · 최근 기준</span></h3><button type="button" class="btn sm t" data-act="print" data-b="'+bid+'" data-k="hug">🖨 인쇄용 양식</button><button type="button" class="btn sm t" data-act="print" data-b="'+bid+'" data-k="conf">📄 확인서</button>'+(S.canWrite?'<button type="button" class="btn sm t" data-act="pub-load" data-b="'+bid+'" title="브이월드(국토교통부)에서 이 건물의 주택 공시가격을 불러옵니다">🏛 공시가격 불러오기</button>':'')+'</div>'+
+    pubPanel(bid)+'<div class="hug-in">'+
      '<div class="kv"><label>감정평가액</label><div class="kv-v">'+(hugMultiPrice(b)>0?'<b class="num" title="'+esc((S.u[b.hugRefUnit]||{}).ho||"")+' 감정평가금액 기준 · 면적 합으로 자동 계산">'+won(hugAppr(b))+'</b>':num("hugAppr",hugAppr(b),"감정평가 받은 건물만"))+'<label class="hug-pre" title="예비 감정평가면 실제 계산은 공시가격으로 합니다"><input type="checkbox" data-hugpre="'+bid+'"'+(b.hugPrelim?" checked":"")+dis+'> 예비</label></div></div>'+
      '<div class="kv"><label>감정평가일자</label><div class="kv-v"><input class="inp" type="date" data-hug="'+bid+'|hugDate" value="'+esc(b.hugDate||"")+'"'+ro+'></div></div>'+
      '<div class="kv"><label>공시가격</label><div class="kv-v">'+(hugMultiPub(b)>0?'<b class="num" title="호실별 공시가격 합">'+won(hugPub(b))+'</b>':num("hugPub",hugPub(b),"원"))+(hugPub(b)?'<small class="muted" style="white-space:nowrap">× 140% = '+won(hugPub(b)*1.4)+'</small>':'')+'</div></div>'+
@@ -1696,6 +1734,10 @@ document.addEventListener("click",function(e){
   else if(act==="rn-unpend"){saveUnit(uid,{rnPend:null});render()}
   else if(act==="rn-apply"){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();setTimeout(function(){rnApply(uid)},40)}
   else if(act==="rn-del"){var du=S.u[uid];if(du){var k=el.getAttribute("data-i");saveUnit(uid,{chg:(du.chg||[]).filter(function(c){return c.key!==k})});render()}}
+  else if(act==="pub-load"){pubLoad(bid)}
+  else if(act==="pub-cancel"){S.pubOpen=null;render()}
+  else if(act==="pub-keyedit"){S.pubOpen=bid;render()}
+  else if(act==="pub-key"){var kv=($("#vw-key")||{}).value||"";kv=kv.trim();if(!kv){toast("인증키를 넣어 주세요.");return}S.keys=Object.assign({},S.keys||{},{vworld:kv});save("meta/apikeys",function(){return S.db.doc("meta/apikeys").set(S.keys)});S.pubOpen=null;pubLoad(bid)}
   else if(act==="dep-led"){S.depOpen=S.depOpen===i?null:i;render()}
   else if(act==="dep-del"){S.dep=(S.dep||[]).slice();S.dep.splice(i,1);saveDep();render()}
   else if(act==="plan-apply"){var up=S.u[uid];saveUnit(uid,{moveIn:up.moveInPlan});render();toast(up.ho+" 입주일을 "+up.moveIn+"로 바꿨습니다.")}
@@ -1794,6 +1836,7 @@ Promise.all([window.claude&&window.claude.use?window.claude.use("db"):Promise.re
     /* 다른 곳(가져오기·다른 기기)에서 대출 목록이 바뀌면 묶음 잠금을 풀어 건물별로 다시 묶음 */
     if(S.lfz&&(nl0.length!==S.loans.length||nl0.some(function(l,i){var o=S.loans[i];return !o||o.bid!==l.bid||o.amount!==l.amount})))S.lfz=null;
     S.loans=nl0;S.got.loans=1;sched()},function(){});
+  db.doc("meta/apikeys").onSnapshot(function(d){S.keys=d.exists?d.data():{}},function(){});
   db.doc("meta/hugform").onSnapshot(function(d){S.hf=d.exists?d.data():{}},function(){});
   db.doc("meta/docs").onSnapshot(function(d){S.docs=d.exists?(d.data().rows||[]).slice():[];sched()},function(){});
   db.doc("meta/departed").onSnapshot(function(d){var rs=d.exists?(d.data().rows||[]).slice():[];var keep=rs.filter(depKeep);S.dep=keep;S.got.dep=1;

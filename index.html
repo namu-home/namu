@@ -334,6 +334,9 @@ label.chk{flex-direction:row;gap:12px;align-items:flex-start}
 .hwp .k5{top:var(--t6,971px)}.hwp .c47{font-weight:700;font-size:26.67px;letter-spacing:var(--ls7,.03em)}
 .hwp .k6{top:var(--t7,1003px)}.hwp .c48,.hwp .c15{font-size:16px;letter-spacing:var(--ls8,.0em)}
 .hwp .k7{top:var(--t8,1036px)}.hwp .k7 .c44{letter-spacing:var(--ls9,.05em)}
+.usec.rn h4{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.usec.rn h4 .btn{margin-left:auto}.rn-form{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--surface2);margin:6px 0 10px}
+.rn-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.rn-b{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.rn-b .muted{font-size:12px}
+.rn-pend{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:13px;line-height:1.6}.rn-l{list-style:none;margin:6px 0 0;padding:0}.rn-l li{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line2);font-size:13px}.rn-l .rn-d{font-weight:700}.rn-l li .btn{margin-left:auto}
 .ledsheet{padding:40px 38px;min-height:1123px;height:1123px;position:relative;font-size:12px}
 .ls-h{font-size:24px!important;text-align:center;margin:0 0 6px!important;letter-spacing:.3em}.ls-sub2{text-align:center;color:#444;font-size:12.5px;margin-bottom:14px}
 .ledsheet table{width:100%;border-collapse:collapse;table-layout:fixed}.ledsheet th,.ledsheet td{border:1px solid #333;padding:5px 5px;font-size:11.5px;text-align:center;white-space:normal!important;word-break:keep-all;overflow:visible!important;text-overflow:clip!important;height:auto!important}
@@ -521,6 +524,35 @@ function addMonth(s,day){var d=pd(s);var y=d.getFullYear(),m=d.getMonth()+1;if(m
 /* 만기: 만기일이 지나면 이전 계약기간(입주일~만기일)만큼 묵시적갱신된 것으로 봄 */
 function addMonths(d,n){var m=d.getMonth()+n,yy=d.getFullYear()+Math.floor(m/12),mm=((m%12)+12)%12;return new Date(yy,mm,Math.min(d.getDate(),dim(yy,mm)))}
 function termCalc(u){var a=pd(u.moveIn),b=pd(u.expiry);if(!a||!b||b<=a)return 12;var n=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth(),dd=b.getDate()-a.getDate();if(dd>=15)n++;else if(dd<=-15)n--;return n>0?n:12}
+/* 같은 임차인 재계약(계약 변경): 조건(보증금·월세·관리비·차임일·만기)을 바꾸고 바뀌기 전·후를 units.chg 에 남김. conStart = 이번 계약 시작일 */
+function rnDef(u){var e=nextExp(u),st=e&&!u.terminate?fd(e.date):fd(TODAY),t=termOf(u),sd=pd(st)||TODAY;return {from:st,deposit:+u.deposit||0,rent:+u.rent||0,mgmt:+u.mgmt||0,payDay:+u.payDay||0,expiry:fd(addMonths(sd,t)),memo:""}}
+function renewHtml(u){var id=u.id,h=(u.chg||[]).slice().reverse(),f=S.rn&&S.rn.id===id?S.rn:null;
+  var row=function(c){var a=c.prev||{},b=c.next||{},d=function(k,lab){return (+a[k]||0)!==(+b[k]||0)?'<span>'+lab+' '+won(a[k])+' → <b>'+won(b[k])+'</b></span>':''};
+    var ty=function(o){return +o.rent>0?"월세":"전세"};
+    return '<li><span class="rn-d">'+esc(c.from||c.at||"")+'</span>'+(ty(a)!==ty(b)?'<span class="tag newc">'+ty(a)+' → '+ty(b)+'</span>':'')+d("deposit","보증금")+d("rent","월세")+d("mgmt","관리비")+
+      ((a.payDay||0)!==(b.payDay||0)?'<span>차임일 '+(a.payDay||"-")+'일 → <b>'+(b.payDay||"-")+'일</b></span>':'')+'<span>만기 '+esc(a.expiry||"-")+' → <b>'+esc(b.expiry||"-")+'</b></span>'+(c.memo?'<span class="muted">'+esc(c.memo)+'</span>':'')+
+      (S.canWrite?'<button type="button" class="btn sm ghost danger" data-act="rn-del" data-u="'+id+'" data-i="'+esc(c.key)+'" data-confirm="이 기록만 지울까요? (임대 조건은 그대로)" title="기록만 지움">✕</button>':'')+'</li>'};
+  var form=f?'<div class="rn-form"><div class="rn-g">'+
+      [["from","새 계약 시작일","date"],["deposit","보증금","n"],["rent","월세 (전세면 0)","n"],["mgmt","관리비","n"],["payDay","차임일","n"],["expiry","새 만기일","date"],["memo","메모 (예: 월세→전세 전환)","t"]].map(function(x){var v=f[x[0]];
+        return '<label class="nx-f"><span>'+x[1]+'</span><input class="inp" data-rn="'+x[0]+'"'+(x[2]==="date"?' type="date"':x[2]==="n"?' inputmode="numeric"':'')+' value="'+esc(x[2]==="n"?(v?(x[0]==="payDay"?v:won(v)):"0"):(v||""))+'"></label>'}).join("")+'</div>'+
+      '<div class="rn-b"><button type="button" class="btn sm p" data-act="rn-apply" data-u="'+id+'">이 조건으로 재계약</button><button type="button" class="btn sm" data-act="rn-cancel">취소</button>'+
+      '<span class="muted">시작일이 오늘이거나 지났으면 바로 바뀌고, 앞이면 그날 바뀌도록 예약됩니다. 바뀌기 전 조건은 기록에 남고 지난 청구·입금내역은 그대로입니다.</span></div></div>':'';
+  if(!u.name&&!h.length)return "";
+  var pend=u.rnPend?'<div class="rn-pend"><b>예약됨</b> '+esc(u.rnPend.from)+'부터 보증금 '+won(u.rnPend.next.deposit)+' · 월세 '+won(u.rnPend.next.rent)+(+u.rnPend.next.rent>0?'':' (전세)')+' · 관리비 '+won(u.rnPend.next.mgmt)+' · 만기 '+esc(u.rnPend.next.expiry)+(u.rnPend.memo?' · '+esc(u.rnPend.memo):'')+
+    (S.canWrite?' <button type="button" class="btn sm ghost danger" data-act="rn-unpend" data-u="'+id+'" data-confirm="예약한 재계약을 취소할까요?">예약 취소</button>':'')+'<br><span class="muted">그날이 되면 앱을 열 때 자동으로 바뀝니다. 그 전까지는 지금 조건으로 청구됩니다.</span></div>':'';
+  return '<section class="usec rn"><h4>재계약 · 조건 변경'+(S.canWrite&&u.name&&!f&&!u.rnPend?'<button type="button" class="btn sm" data-act="rn-open" data-u="'+id+'">🔄 같은 임차인 재계약</button>':'')+'</h4>'+pend+form+
+    (h.length?'<ul class="rn-l">'+h.map(row).join("")+'</ul>':(f?'':'<p class="note">같은 임차인이 조건을 바꿔 계약을 연장할 때(예: 월세 → 전세) 누르세요. 바뀌기 전·후가 여기 기록됩니다.</p>'))+'</section>'}
+function rnApply(uid){var u=S.u[uid],f=S.rn;if(!u||!f)return;var st=normDate(f.from)||fd(TODAY),ex=normDate(f.expiry);if(!ex||ex<=st){toast("새 만기일을 새 계약 시작일보다 뒤로 넣어 주세요.");return}
+  var a=pd(st),b=pd(ex),t=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();if(b.getDate()-a.getDate()>=15)t++;else if(b.getDate()-a.getDate()<=-15)t--;if(t<1)t=1;
+  var prev={deposit:+u.deposit||0,rent:+u.rent||0,mgmt:+u.mgmt||0,payDay:+u.payDay||0,expiry:u.expiry||"",start:u.conStart||u.moveIn||"",term:termOf(u)},
+    nx={deposit:+f.deposit||0,rent:+f.rent||0,mgmt:+f.mgmt||0,payDay:+f.payDay||+u.payDay||0,expiry:ex,start:st,term:t};
+  var rec={key:"c"+Date.now().toString(36),at:fd(TODAY),from:st,prev:prev,next:nx,memo:f.memo||""};
+  S.rn=null;if(st>fd(TODAY)){saveUnit(uid,{rnPend:rec});render();toast(u.ho+" 재계약을 "+st+"부터 적용하도록 예약했습니다. 그 전까지는 지금 조건으로 청구됩니다.");return}
+  rnDo(uid,rec);render();toast(u.ho+" 재계약: "+st+" ~ "+ex+(nx.rent>0?"":" (전세)"))}
+function rnDo(uid,rec){var u=S.u[uid],nx=rec.next;rec.prev=Object.assign({},rec.prev,{deposit:+u.deposit||0,rent:+u.rent||0,mgmt:+u.mgmt||0,payDay:+u.payDay||0,expiry:u.expiry||""});
+  saveUnit(uid,{deposit:nx.deposit,rent:nx.rent,mgmt:nx.mgmt,payDay:nx.payDay,expiry:nx.expiry,term:nx.term,conStart:nx.start,implied:false,prevExpiry:"",origExpiry:"",terminate:false,termExpiry:"",termBase:"",termMode:"",noticeDate:"",termRenewed:false,rnPend:null,chg:(u.chg||[]).concat([rec])})}
+/* 예약한 재계약: 시작일이 되면 관리자가 앱을 열 때 적용 */
+function rnAuto(){if(!S.canWrite)return;var td=fd(TODAY);Object.keys(S.u).forEach(function(k){var r=S.u[k].rnPend;if(r&&r.from&&r.from<=td)rnDo(k,r)})}
 function termOf(u){return +u.term>0?+u.term:termCalc(u)}
 function expFrom(exp,t){var d=pd(exp);if(!d)return null;var c=d,n=0;while(c<TODAY&&n<200){n++;c=addMonths(d,t*n)}return {date:c,days:Math.round((c-TODAY)/864e5),auto:n,term:t}}
 function nextExp(u){if(u.terminate){var d=pd(u.termExpiry||u.expiry);if(!d)return null;return {date:d,days:Math.round((d-TODAY)/864e5),auto:0,term:termOf(u),ended:d<TODAY}}return expFrom(u.expiry,termOf(u))}
@@ -588,7 +620,7 @@ function newAutoClear(){if(!S.canWrite)return;var td=fd(TODAY);Object.keys(S.u).
   if(e<td||(mv&&u.moveIn&&u.moveIn<=td))saveUnit(k,{newContract:false,newAt:""})})}
 /* 2026-11-09 요청: 현화리 304호 새 임차인에게 예전 임차인 관리비 8만이 남은 것 고침 (한 번만) */
 function fix304(){var u=S.u["b4-304"];if(S.canWrite&&u&&!u.fix304){var p={fix304:true};if(+u.mgmt===80000&&(u.newAt||"")>="2026-11-01")p.mgmt=0;saveUnit("b4-304",p)}}
-function moveNotesOnce(){fix304();newAutoClear();if(!S.canWrite)return;["b1-202","b1-301","b2-202","b6-301","b6-302","b6-303"].forEach(function(id){var u=S.u[id];if(!u)return;
+function moveNotesOnce(){rnAuto();fix304();newAutoClear();if(!S.canWrite)return;["b1-202","b1-301","b2-202","b6-301","b6-302","b6-303"].forEach(function(id){var u=S.u[id];if(!u)return;
   if(!u.notesMoved){moveNotes(id);return}
   /* 예전에 전체 현황 비고(memo)로 옮겨진 경우 → 호실 비고(umemo)로 나눔. 470-5 202호는 원래 memo가 '공실' */
   if(u.umemo==null){var m=String(u.memo||""),keep=id==="b2-202"&&m.indexOf("공실\n")===0?"공실":"";saveUnit(id,{memo:keep,umemo:keep?m.slice(keep.length+1):m})}})}
@@ -843,7 +875,7 @@ function viewUnit(id,ledger){var u=S.u[id];if(!u)return '<div class="card empty"
    '<section class="usec"><h4>임차인</h4>'+kv("임차인","unit:"+id+":name",u.name,ro).replace('<label for="f-unit-'+id+'-name">임차인</label>','<div class="kv-l2"><label for="f-unit-'+id+'-name">임차인</label><label class="frn-mini" title="외국인이면 허그 선순위 계산 때 최우선변제금 4,800만 원으로 넣습니다"><input type="checkbox" data-frn="'+id+'"'+(u.foreign?" checked":"")+(S.canWrite?"":" disabled")+'>외국인</label></div>')+kv("연락처","unit:"+id+":phone",fmtPhone(u.phone),ro)+kv("호수","unit:"+id+":ho",u.ho,ro)+kv("방 구조","unit:"+id+":type",u.type,ro)+kv("전용면적","unit:"+id+":area",u.area,ro,0,"㎡")+'</section>'+
    '<section class="usec"><h4>임대 조건</h4>'+kv("보증금","unit:"+id+":deposit",u.deposit,ro,1,"원")+kv("월세","unit:"+id+":rent",u.rent,ro,1,"원")+kv("관리비","unit:"+id+":mgmt",u.mgmt,ro,1,"원")+kv("차임일","unit:"+id+":payDay",u.payDay,ro,1,"일")+kv("이월 금액","unit:"+id+":carry",u.carry,ro,1,"원")+kv("미납 기준","unit:"+id+":limit",u.limit,ro,1,"원")+'</section>'+
    '<section class="usec"><h4>계약 기간</h4>'+kv("입주일","unit:"+id+":moveIn",u.moveIn,ro,0,"","date")+kv("계약 만기","unit:"+id+":expiry",u.expiry,ro,0,"","date")+kv("계약기간","unit:"+id+":term",u.term||termCalc(u),ro,1,"개월")+
-     '<div class="kv"><label>현재 만기</label><div class="kv-v">'+(e?(expPill(u,e)||'<b class="num">'+fd(e.date)+'</b>')+' '+expTag(u):'<span class="muted">만기일을 넣어 주세요</span>')+'</div></div></section>'+
+     '<div class="kv"><label>현재 만기</label><div class="kv-v">'+(e?(expPill(u,e)||'<b class="num">'+fd(e.date)+'</b>')+' '+expTag(u):'<span class="muted">만기일을 넣어 주세요</span>')+'</div></div></section>'+renewHtml(u)+
    '<div class="chks">'+
      '<div class="chk'+(u.newContract?' on-new':'')+'"><label class="chk-row"><input type="checkbox" data-newc="'+id+'"'+(u.newContract?" checked":"")+(S.canWrite?"":" disabled")+'><span><b>새 계약</b><small>'+(u.newContract?'새 계약'+(u.newAt?' ('+esc(u.newAt)+' 표시)':'')+(newEnd(u)?' · '+esc(newEnd(u))+' 입주일이 지나면 자동으로 풀립니다':' · 새 임차인 입주 처리를 하면 입주일에 자동으로 풀립니다'):'새로 계약하면 체크하세요. 이름이 파란 배경으로 표시됩니다')+'</small></span></label>'+
        (u.newContract?'<div class="new-opt"><div class="topt-d"><label for="mp-'+id+'">입주 예정일</label><input class="inp" type="date" id="mp-'+id+'" data-plan="'+id+'" value="'+esc(u.moveInPlan||"")+'"'+(S.canWrite?"":" disabled")+'>'+planTag(u)+'</div>'+
@@ -1157,6 +1189,8 @@ function hugSheet(bid){var b=S.b[bid];if(!b)return "";var c=hugCalc(bid),sd=c.sd
     (hugPub(b)?'공시가격 '+won(hugPub(b))+' × 140% = '+won(hugPub(b)*1.4)+'<br>':'')+
     '외국인·101호 외 공실은 '+won(HUG_FRN)+'원, 101호 공실은 '+won(HUG_101)+'원으로 넣었습니다. 참고용이며 실제 심사 결과와 다를 수 있습니다.</p></div>';
   return h}
+document.addEventListener("input",function(e){var t=e.target;if(!t||!t.getAttribute||!t.getAttribute("data-rn")||!S.rn)return;var k=t.getAttribute("data-rn");S.rn[k]=(k==="deposit"||k==="rent"||k==="mgmt"||k==="payDay")?toNum(t.value):t.value},true);
+document.addEventListener("change",function(e){var t=e.target;if(t&&t.getAttribute&&t.getAttribute("data-rn")&&S.rn){var k=t.getAttribute("data-rn");if(k==="from"||k==="expiry")S.rn[k]=normDate(t.value)||t.value;else if(k!=="memo"){S.rn[k]=toNum(t.value);t.value=k==="payDay"?(S.rn[k]||""):won(S.rn[k])}else S.rn[k]=t.value;return}},true);
 document.addEventListener("change",function(e){var t=e.target;if(!PM||PM.kind!=="led"||!t||(t.id!=="ls-from"&&t.id!=="ls-to"))return;var v=normDate?normDate(t.value):t.value;
   if(t.id==="ls-from")PM.from=v||"";else PM.to=v||"";if(PM.from&&PM.to&&PM.from>PM.to){var x=PM.from;PM.from=PM.to;PM.to=x}renderPrint()});
 document.addEventListener("focusout",function(e){var t=e.target;if(!t||!t.getAttribute)return;var k=t.getAttribute("data-hf"),sd=t.getAttribute("data-sd");
@@ -1216,7 +1250,7 @@ function confSheet(bid){var b=S.b[bid];if(!b)return "";var f=S.hf||{},rs=confRow
   var ed=function(k,v){return k==="addr"?cfE(bid,v,"data-ca"):cfE(k,v)};
   return pages.map(function(pg,pi){var rows=pg.map(function(u){var me=u.id===b.hugUnit,v=+u.deposit||0,e=Math.floor(v/1e8),m=Math.round((v%1e8)/1e4);
       return me?{ho:String(u.ho||"").replace(/\s*호$/,""),sign:"",signH:"",p1:"",dep:["",""],name:"",etc:"계약호실"}:
-        {ho:String(u.ho||"").replace(/\s*호$/,""),signH:cfE(u.id,cfDot(u.signDate),"data-sd"),p1:cfDot(u.moveIn),p2:cfDot(u.expiry),dep:[e||"",v?m:""],name:u.name||"",etc:u.foreign?"외국인":""}});
+        {ho:String(u.ho||"").replace(/\s*호$/,""),signH:cfE(u.id,cfDot(u.signDate),"data-sd"),p1:cfDot(u.conStart||u.moveIn),p2:cfDot(u.expiry),dep:[e||"",v?m:""],name:u.name||"",etc:u.foreign?"외국인":""}});
     while(rows.length<5)rows.push({ho:"",signH:"",p1:"",dep:["",""],name:"",etc:""});
     return '<div class="sheet confsheet"'+(pi===0?' id="sheet"':'')+'>'+confPage({addr:addr,y:TODAY.getFullYear(),m:TODAY.getMonth()+1,dd:TODAY.getDate(),f:f,rows:rows,ed:ed})+'</div>'}).join('<div style="height:18px"></div>')}
 /* ---------- 호실 입출금 내역 (기간 선택) ---------- */
@@ -1641,6 +1675,11 @@ document.addEventListener("click",function(e){
     pa.payDay=+nx2.payDay||+pa.moveIn.slice(8,10)||+cu2.payDay||0;saveUnit(uid,pa);render();toast(cu2.ho+" 새 임차인 "+(pa.name||"")+"으로 입주 처리했습니다.");
     setTimeout(function(){autoBill(true)},1500)}
   else if(act==="dup-ok"){dupConfirm(uid,i);render();toast("비고에 '2회 입금'을 적었습니다.")}
+  else if(act==="rn-open"){var ru=S.u[uid];if(ru){S.rn=rnDef(ru);S.rn.id=uid;render()}}
+  else if(act==="rn-cancel"){S.rn=null;render()}
+  else if(act==="rn-unpend"){saveUnit(uid,{rnPend:null});render()}
+  else if(act==="rn-apply"){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();setTimeout(function(){rnApply(uid)},40)}
+  else if(act==="rn-del"){var du=S.u[uid];if(du){var k=el.getAttribute("data-i");saveUnit(uid,{chg:(du.chg||[]).filter(function(c){return c.key!==k})});render()}}
   else if(act==="dep-led"){S.depOpen=S.depOpen===i?null:i;render()}
   else if(act==="dep-del"){S.dep=(S.dep||[]).slice();S.dep.splice(i,1);saveDep();render()}
   else if(act==="plan-apply"){var up=S.u[uid];saveUnit(uid,{moveIn:up.moveInPlan});render();toast(up.ho+" 입주일을 "+up.moveIn+"로 바꿨습니다.")}

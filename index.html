@@ -365,6 +365,7 @@ label.chk{flex-direction:row;gap:12px;align-items:flex-start}
 .sheet td.photo{vertical-align:top;color:#777;font-size:12px}
 .sheet .foot{margin-top:10px;font-size:13px}
 .hugsheet table.mt td,.hugsheet table.mt th{font-size:11.5px;padding:4px 3px}.hugsheet table.mt th{white-space:normal;line-height:1.2}
+.hugsheet table.hb td.std{color:var(--muted,#666);background:var(--soft)}
 .holink{display:inline-block;font-weight:800;color:var(--accent-ink);text-decoration:none;border-radius:7px;padding:2px 8px;margin-left:-8px;background:transparent}
 .holink:hover{background:var(--accent-soft);text-decoration:underline}
 .gfold{display:inline-flex;align-items:center;border:0;background:transparent;padding:2px 6px 2px 0;font:inherit;color:inherit;border-radius:8px;cursor:pointer}
@@ -1196,16 +1197,20 @@ function hugSheet(bid){var b=S.b[bid];if(!b)return "";var c=hugCalc(bid),sd=c.sd
       c.list.map(function(o){var dd=o.u.name&&o.u.fixDate?'확정 '+o.u.fixDate:"";return '<tr'+(o.me?' style="background:var(--soft)"':'')+'><td>'+esc(o.u.ho)+'</td><td>'+(o.u.name?(hugNoName()?'거주':esc(o.u.name)):'공실')+'</td><td class="n">'+(o.me?'계약 호실':W(o.amt))+'</td><td class="l">'+esc([o.me?"":o.why,o.late?"후순위":"",dd].filter(Boolean).join(" · "))+'</td></tr>'}).join("")+
       '<tr class="sum"><th colspan="2">합계</th><td class="n">'+won(c.prior)+'</td><td></td></tr>'+(c.lateAmt?'<tr class="sum"><th colspan="2">후순위 제외 합계</th><td class="n">'+won(c.priorD)+'</td><td class="l">임차인 부채비율에 씀</td></tr>':'')+'</table>';
   }
-  h+='<div style="height:10px"></div><table><colgroup><col style="width:12%"><col style="width:22%"><col style="width:22%"><col style="width:22%"><col style="width:11%"><col style="width:11%"></colgroup>'+
-    '<tr><th></th><th>'+esc(srcT)+'</th><th>임대인<br><small>'+(c.src==="pub"?'공시 ×140%':c.src==="appr"?'감정평가':'')+' × '+(b.hugLord===""||b.hugLord==null?100:b.hugLord)+'%</small></th><th>임차인<br><small>'+(c.srcT==="pub"?'공시 ×140%':c.srcT==="appr"?'감정평가':'')+' × '+(b.hugTen===""||b.hugTen==null?90:b.hugTen)+'%</small></th><th colspan="2">부채 합계</th></tr>'+
-    '<tr><th>주택가액</th><td class="n">'+won(c.P)+'</td><td class="n">'+won(c.PL)+'</td><td class="n">'+won(c.PT)+'</td><td class="n" colspan="2">'+won(c.debt)+'</td></tr>'+
-    '<tr><th rowspan="3">부채</th><td>근저당권 합계</td><td class="n" colspan="2">'+won(c.M)+'</td><th colspan="2">기준</th></tr>'+
-    '<tr><td>선순위 보증금 합계</td><td class="n" colspan="2">'+won(c.prior)+(c.lateAmt?'<br><small>임차인 부채비율은 후순위 '+won(c.lateAmt)+' 빼고 '+won(c.priorD)+'</small>':'')+'</td><th>임대인</th><th>임차인</th></tr>'+
-    '<tr><td>계약 호실'+(c.cu?' ('+esc(c.cu.ho)+')':'')+'</td><td class="n" colspan="2">'+W(c.dep)+'</td><td></td><td></td></tr>'+
-    '<tr><th rowspan="3">비율</th><td>담보비율</td><td>'+pc(c.L.mort)+' '+ok(c.L.mort,sd.lm)+'</td><td>'+pc(c.T.mort)+' '+ok(c.T.mort,sd.tm)+'</td><td>'+pc(sd.lm)+'</td><td>'+pc(sd.tm)+'</td></tr>'+
-    '<tr><td>선순위 채권 비율</td><td>'+pc(c.L.prior)+'</td><td>'+pc(c.T.prior)+' '+ok(c.T.prior,sd.tp)+'</td><td></td><td>'+pc(sd.tp)+'</td></tr>'+
-    '<tr><td>사업장 부채비율</td><td>'+pc(c.L.debt)+' '+ok(c.L.debt,sd.ld)+'</td><td>'+pc(c.T.debt)+' '+ok(c.T.debt,sd.td)+'</td><td>'+pc(sd.ld)+'</td><td>'+pc(sd.td)+'</td></tr>'+
-    '<tr class="sum"><th>결과</th><td>'+(ex?'예상':'')+'</td><td>임대인 '+(c.P?(c.L.ok?"가능":"불가"):"-")+'</td><td>임차인 '+(c.PT?(c.T.ok?"가능":"불가"):"-")+'</td><td colspan="2"></td></tr></table>';
+  var lh=(c.src==="pub"?'공시 ×140%':c.src==="appr"?'감정평가':'')+' × '+(b.hugLord===""||b.hugLord==null?100:b.hugLord)+'%',th2=(c.srcT==="pub"?'공시 ×140%':c.srcT==="appr"?'감정평가':'')+' × '+(b.hugTen===""||b.hugTen==null?90:b.hugTen)+'%';
+  var rr=function(nm,lv,ll,tv,tl){return '<tr><td>'+nm+'</td><td>'+lv+'</td><td class="std">'+ll+'</td><td>'+tv+'</td><td class="std">'+tl+'</td></tr>'};
+  h+='<div style="height:10px"></div><table class="hb"><colgroup><col style="width:11%"><col style="width:23%"><col style="width:20%"><col style="width:13%"><col style="width:20%"><col style="width:13%"></colgroup>'+
+    '<tr><th colspan="2">'+esc(srcT)+' '+won(c.P)+'</th><th colspan="2">임대인<br><small>'+lh+'</small></th><th colspan="2">임차인<br><small>'+th2+'</small></th></tr>'+
+    '<tr><th colspan="2">주택가액</th><td class="n" colspan="2">'+won(c.PL)+'</td><td class="n" colspan="2">'+won(c.PT)+'</td></tr>'+
+    '<tr><th rowspan="4">부채</th><td>담보 금액<br><small>근저당권 합계</small></td><td class="n" colspan="4">'+won(c.M)+'</td></tr>'+
+    '<tr><td>선순위 채권 금액<br><small>근저당 + 다른 호실 보증금 (후순위 포함)</small></td><td class="n" colspan="4">'+won(c.M+c.prior)+'</td></tr>'+
+    '<tr><td>사업장 부채 금액<br><small>선순위 채권 + 계약 호실</small></td><td class="n" colspan="2">'+won(c.debt)+'</td><td class="n" colspan="2">'+won(c.debtT)+(c.lateAmt?'<br><small>후순위 '+won(c.lateAmt)+' 뺌</small>':'')+'</td></tr>'+
+    '<tr><td>계약 호실'+(c.cu?' ('+esc(c.cu.ho)+')':'')+'</td><td class="n" colspan="4">'+W(c.dep)+'</td></tr>'+
+    '<tr><th rowspan="4">비율</th><td></td><th>비율</th><th>기준</th><th>비율</th><th>기준</th></tr>'+
+    rr('담보비율',pc(c.L.mort)+' '+ok(c.L.mort,sd.lm),pc(sd.lm),pc(c.T.mort)+' '+ok(c.T.mort,sd.tm),pc(sd.tm))+
+    rr('선순위 채권 비율',pc(c.L.prior),'–',pc(c.T.prior)+' '+ok(c.T.prior,sd.tp),pc(sd.tp))+
+    rr('사업장 부채비율',pc(c.L.debt)+' '+ok(c.L.debt,sd.ld),pc(sd.ld),pc(c.T.debt)+' '+ok(c.T.debt,sd.td),pc(sd.td))+
+    '<tr class="sum"><th colspan="2">결과'+(ex?' (예상)':'')+'</th><td colspan="2">임대인 '+(c.P?(c.L.ok?"가능":"불가"):"-")+'</td><td colspan="2">임차인 '+(c.PT?(c.T.ok?"가능":"불가"):"-")+'</td></tr></table>';
   h+='<p class="foot">'+(c.cu?'계약 호실 보증금 최대 — 임대인 '+won(c.L.max)+' · 임차인 '+won(c.T.max)+'<br>':'')+
     (hugAppr(b)?'감정평가액 '+won(hugAppr(b))+(b.hugPrelim?' (예비)':'')+(b.hugDate?' · 평가일 '+esc(b.hugDate):'')+(hv?' · 유효기간 '+fd(hv.end)+(hv.ok?'':' (지남)'):'')+'<br>':'')+
     (hugPub(b)?'공시가격 '+won(hugPub(b))+' × 140% = '+won(hugPub(b)*1.4)+'<br>':'')+

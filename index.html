@@ -1203,7 +1203,7 @@ function hugSheet(bid){var b=S.b[bid];if(!b)return "";var c=hugCalc(bid),sd=c.sd
     '<tr><th colspan="2">'+esc(srcT)+' '+won(c.P)+'</th><th colspan="2">임대인<br><small>'+lh+'</small></th><th colspan="2">임차인<br><small>'+th2+'</small></th></tr>'+
     '<tr><th colspan="2">주택가액</th><td class="n" colspan="2">'+won(c.PL)+'</td><td class="n" colspan="2">'+won(c.PT)+'</td></tr>'+
     '<tr><th rowspan="4">부채</th><td>담보 금액<br><small>근저당권 합계</small></td><td class="n" colspan="4">'+won(c.M)+'</td></tr>'+
-    '<tr><td>선순위 채권 금액<br><small>근저당 + 다른 호실 보증금 (후순위 포함)</small></td><td class="n" colspan="4">'+won(c.M+c.prior)+'</td></tr>'+
+    '<tr><td>선순위 채권 금액<br><small>근저당 + 다른 호실 보증금<br>(후순위 포함)</small></td><td class="n" colspan="4">'+won(c.M+c.prior)+'</td></tr>'+
     '<tr><td>사업장 부채 금액<br><small>선순위 채권 + 계약 호실</small></td><td class="n" colspan="2">'+won(c.debt)+'</td><td class="n" colspan="2">'+won(c.debtT)+(c.lateAmt?'<br><small>후순위 '+won(c.lateAmt)+' 뺌</small>':'')+'</td></tr>'+
     '<tr><td>계약 호실'+(c.cu?' ('+esc(c.cu.ho)+')':'')+'</td><td class="n" colspan="4">'+W(c.dep)+'</td></tr>'+
     '<tr><th rowspan="4">비율</th><td></td><th>비율</th><th>기준</th><th>비율</th><th>기준</th></tr>'+

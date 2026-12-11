@@ -442,7 +442,7 @@ input[type=date]::-webkit-datetime-edit{display:inline-flex;justify-content:cent
 .hug-t td small,.hug-t th small{font-size:11px;font-weight:400}.hug-std{width:56px;min-width:56px}.hug-sw{display:inline-flex;align-items:center;gap:2px}.hug-v{font-size:13px;padding:3px 10px}
 .hug-d{margin-top:10px}.hug-d summary{cursor:pointer;font-size:13px;padding:6px 2px}.chk.on-frn{border-color:var(--accent)}.hug-val{font-size:13px;border-radius:8px;padding:7px 10px;margin:0 0 10px}.hug-val span{color:var(--muted)}.hug-val.ok{background:var(--teal-soft);color:var(--teal-ink)}.hug-val.warn{background:var(--warn-soft);color:var(--warn)}.hug-val.bad{background:var(--bad-soft);color:var(--bad)}
 .hug-src{font-size:13px;margin:0 0 8px}.hug-src.exp{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:6px 10px}.hug-src span{color:var(--muted)}.hug-tg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.hug-pre{display:inline-flex;gap:4px;align-items:center;white-space:nowrap;font-size:12px;color:var(--muted);cursor:pointer;margin-left:6px}
-.hug-sim{font-size:13px;background:var(--new-soft);border:1px solid var(--new-bg);border-radius:8px;padding:8px 10px;margin:0 0 10px;line-height:1.7}.tbl tr.hug-srow td{background:var(--new-soft)}.sim-t{color:var(--new-bg);font-size:11px}.btn.t.on{background:var(--new-bg);color:var(--new-fg);border-color:var(--new-bg)}.sel.hs{min-width:84px;padding:3px 6px}.cell.hs{text-align:center;border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:3px 6px;width:130px}
+.hug-sim{font-size:13px;background:var(--new-soft);border:1px solid var(--new-bg);border-radius:8px;padding:8px 10px;margin:0 0 10px;line-height:1.7}.tbl tr.hug-srow td{background:var(--new-soft)}.tbl tr.hug-lrow td{background:var(--surface2)}.cell.hd{width:118px}.sim-t{color:var(--new-bg);font-size:11px}.btn.t.on{background:var(--new-bg);color:var(--new-fg);border-color:var(--new-bg)}.sel.hs{min-width:84px;padding:3px 6px}.cell.hs{text-align:center;border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:3px 6px;width:130px}
 .hug-vac{font-size:12px;color:var(--warn);background:var(--warn-soft);border-radius:8px;padding:6px 10px;margin:0 0 10px}.tbl tr.hug-vrow td{background:var(--warn-soft)}.hug-m{margin-top:14px;border-top:1px solid var(--line2);padding-top:10px}.hug-m h4{margin:0 0 8px;font-size:14px;color:var(--accent-ink)}
 .hsum{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 16px;margin:2px 0 4px}.hsum h1{margin:0;font-size:24px;letter-spacing:-.04em}.hsum h1 small{font-size:13px;font-weight:600;color:var(--muted);margin-left:8px;letter-spacing:0}
 .hsum-l{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;font-size:13px;color:var(--muted)}.hsum-l b{color:var(--fg)}.hsum-f{font-weight:700;color:var(--accent-ink)}.hsum-na{font-size:12px;color:var(--faint)}.tbl td.noauto,.noauto{color:var(--faint)!important;font-weight:400}
@@ -1193,14 +1193,14 @@ function hugSheet(bid){var b=S.b[bid];if(!b)return "";var c=hugCalc(bid),sd=c.sd
       '<p class="unit" style="text-align:left;margin-top:4px">기준 호실 '+(m.ru?esc(m.ru.ho):'-')+' · 감정평가금액 '+W(b.hugRefPrice)+' · 1㎡당 '+won(m.per)+'</p>';
   }else{
     h+='<table><colgroup><col style="width:16%"><col style="width:24%"><col style="width:24%"><col style="width:36%"></colgroup><tr><th>호실</th><th>임차인</th><th>선순위전세보증금</th><th>비고</th></tr>'+
-      c.list.map(function(o){return '<tr'+(o.me?' style="background:var(--soft)"':'')+'><td>'+esc(o.u.ho)+'</td><td>'+(o.u.name?(hugNoName()?'거주':esc(o.u.name)):'공실')+'</td><td class="n">'+(o.me?'계약 호실':W(o.amt))+'</td><td class="l">'+esc(o.me?"":o.why)+'</td></tr>'}).join("")+
-      '<tr class="sum"><th colspan="2">합계</th><td class="n">'+won(c.prior)+'</td><td></td></tr></table>';
+      c.list.map(function(o){var dd=o.u.name&&o.u.fixDate?'확정 '+o.u.fixDate:"";return '<tr'+(o.me?' style="background:var(--soft)"':'')+'><td>'+esc(o.u.ho)+'</td><td>'+(o.u.name?(hugNoName()?'거주':esc(o.u.name)):'공실')+'</td><td class="n">'+(o.me?'계약 호실':W(o.amt))+'</td><td class="l">'+esc([o.me?"":o.why,o.late?"후순위":"",dd].filter(Boolean).join(" · "))+'</td></tr>'}).join("")+
+      '<tr class="sum"><th colspan="2">합계</th><td class="n">'+won(c.prior)+'</td><td></td></tr>'+(c.lateAmt?'<tr class="sum"><th colspan="2">후순위 제외 합계</th><td class="n">'+won(c.priorD)+'</td><td class="l">임차인 부채비율에 씀</td></tr>':'')+'</table>';
   }
   h+='<div style="height:10px"></div><table><colgroup><col style="width:12%"><col style="width:22%"><col style="width:22%"><col style="width:22%"><col style="width:11%"><col style="width:11%"></colgroup>'+
     '<tr><th></th><th>'+esc(srcT)+'</th><th>임대인 (주택가액 '+(b.hugLord===""||b.hugLord==null?100:b.hugLord)+'%)</th><th>임차인 (주택가액 '+(b.hugTen===""||b.hugTen==null?90:b.hugTen)+'%)</th><th colspan="2">부채 합계</th></tr>'+
     '<tr><th>주택가액</th><td class="n">'+won(c.P)+'</td><td class="n">'+won(c.PL)+'</td><td class="n">'+won(c.PT)+'</td><td class="n" colspan="2">'+won(c.debt)+'</td></tr>'+
     '<tr><th rowspan="3">부채</th><td>근저당권 합계</td><td class="n" colspan="2">'+won(c.M)+'</td><th colspan="2">기준</th></tr>'+
-    '<tr><td>선순위 보증금 합계</td><td class="n" colspan="2">'+won(c.prior)+'</td><th>임대인</th><th>임차인</th></tr>'+
+    '<tr><td>선순위 보증금 합계</td><td class="n" colspan="2">'+won(c.prior)+(c.lateAmt?'<br><small>임차인 부채비율은 후순위 '+won(c.lateAmt)+' 빼고 '+won(c.priorD)+'</small>':'')+'</td><th>임대인</th><th>임차인</th></tr>'+
     '<tr><td>계약 호실'+(c.cu?' ('+esc(c.cu.ho)+')':'')+'</td><td class="n" colspan="2">'+W(c.dep)+'</td><td></td><td></td></tr>'+
     '<tr><th rowspan="3">비율</th><td>담보비율</td><td>'+pc(c.L.mort)+' '+ok(c.L.mort,sd.lm)+'</td><td>'+pc(c.T.mort)+' '+ok(c.T.mort,sd.tm)+'</td><td>'+pc(sd.lm)+'</td><td>'+pc(sd.tm)+'</td></tr>'+
     '<tr><td>선순위 채권 비율</td><td>'+pc(c.L.prior)+'</td><td>'+pc(c.T.prior)+' '+ok(c.T.prior,sd.tp)+'</td><td></td><td>'+pc(sd.tp)+'</td></tr>'+
@@ -1209,7 +1209,7 @@ function hugSheet(bid){var b=S.b[bid];if(!b)return "";var c=hugCalc(bid),sd=c.sd
   h+='<p class="foot">'+(c.cu?'계약 호실 보증금 최대 — 임대인 '+won(c.L.max)+' · 임차인 '+won(c.T.max)+'<br>':'')+
     (hugAppr(b)?'감정평가액 '+won(hugAppr(b))+(b.hugPrelim?' (예비)':'')+(b.hugDate?' · 평가일 '+esc(b.hugDate):'')+(hv?' · 유효기간 '+fd(hv.end)+(hv.ok?'':' (지남)'):'')+'<br>':'')+
     (hugPub(b)?'공시가격 '+won(hugPub(b))+' × 140% = '+won(hugPub(b)*1.4)+'<br>':'')+
-    '외국인·101호 외 공실은 '+won(HUG_FRN)+'원, 101호 공실은 '+won(HUG_101)+'원으로 넣었습니다. 참고용이며 실제 심사 결과와 다를 수 있습니다.</p></div>';
+    '외국인·101호 외 공실은 '+won(HUG_FRN)+'원, 101호 공실은 '+won(HUG_101)+'원으로 넣었습니다. '+(c.lateAmt?'계약 호실보다 순위가 늦은 후순위 보증금은 임차인 부채비율에서 뺐고, 선순위 채권 비율(80%)에는 넣었습니다. ':'')+'참고용이며 실제 심사 결과와 다를 수 있습니다.</p></div>';
   return h}
 document.addEventListener("input",function(e){var t=e.target;if(!t||!t.getAttribute||!t.getAttribute("data-rn")||!S.rn)return;var k=t.getAttribute("data-rn");S.rn[k]=(k==="deposit"||k==="rent"||k==="mgmt"||k==="payDay")?toNum(t.value):t.value},true);
 document.addEventListener("change",function(e){var t=e.target;if(t&&t.getAttribute&&t.getAttribute("data-rn")&&S.rn){var k=t.getAttribute("data-rn");if(k==="from"||k==="expiry")S.rn[k]=normDate(t.value)||t.value;else if(k!=="memo"){S.rn[k]=toNum(t.value);t.value=k==="payDay"?(S.rn[k]||""):won(S.rn[k])}else S.rn[k]=t.value;return}},true);
@@ -1503,20 +1503,24 @@ S.hugView={};S.hugSim={};
 /* 가상 계산: 허그 카드에서 다른 호실 보증금·거주 상태를 바꿔 보기 (저장 안 함, 화면을 새로 열면 사라짐) */
 function hugSimOn(bid){var s=S.hugSim[bid];return !!(s&&s.on)}
 function hugU(bid,u){var s=S.hugSim[bid];if(!s||!s.on)return u;var o=s.u[u.id];if(!o)return u;var x=Object.assign({},u);if(o.dep!=null)x.deposit=o.dep;if(o.st){x.name=o.st==="vac"?"":(u.name||"(가상 입주)");x.foreign=o.st==="frn"}x._sim=1;return x}
+/* 우선변제 순위일 = 전입일 다음날과 확정일자 중 늦은 날. 계약 호실보다 늦은 호실 = 후순위 → 임차인 부채비율(보증한도)에서 뺌, 80% 선순위 채권 비율에는 그대로 넣음 */
+function hugRank(u){var j=pd(u.jeonip||u.moveIn),f=pd(u.fixDate);if(!j||!f)return null;var j1=new Date(j.getFullYear(),j.getMonth(),j.getDate()+1);return j1>f?j1:f}
 function hugSt(u){return !u.name?"vac":u.foreign?"frn":"live"}
 function hugExp(bid){var b=S.b[bid]||{};return !!(b.hugPrelim&&hugAppr(b)>0&&S.hugView[bid]==="exp")}
 function hugCalc(bid){var b=S.b[bid]||{},sd=hugStd(),src=hugExp(bid)?"appr":hugSrcOf(b),P=src==="appr"?hugAppr(b):src==="pub"?hugPub(b)*1.4:0,PL=P*((b.hugLord==null||b.hugLord==="")?100:+b.hugLord)/100,PT=P*((b.hugTen==null||b.hugTen==="")?90:+b.hugTen)/100,M=+b.hugMort||0;
   var cu=b.hugUnit&&S.u[b.hugUnit]&&S.u[b.hugUnit].bid===bid?S.u[b.hugUnit]:null,dep=cu?((+b.hugDep>0)?+b.hugDep:(+cu.deposit||0)):0;
-  var list=ulist(bid).map(function(u){u=hugU(bid,u);if(cu&&u.id===cu.id)return {u:u,amt:0,why:"계약 호실 (아래에서 따로 계산)",me:true};var x=hugPrior(u);return {u:u,amt:x.amt,why:x.why,vac:!!x.vac}}),prior=list.reduce(function(s,o){return s+o.amt},0),debt=M+prior+dep;
+  var myR=cu?hugRank(cu):null;
+  var list=ulist(bid).map(function(u){u=hugU(bid,u);if(cu&&u.id===cu.id)return {u:u,amt:0,why:"계약 호실 (아래에서 따로 계산)",me:true};var x=hugPrior(u),r=u.name?hugRank(u):null,late=!!(myR&&r&&r>myR);return {u:u,amt:x.amt,why:x.why,vac:!!x.vac,late:late}}),prior=list.reduce(function(s,o){return s+o.amt},0),debt=M+prior+dep;
+  var lateAmt=list.reduce(function(s,o){return s+(o.late?o.amt:0)},0),priorD=prior-lateAmt,debtT=M+priorD+dep;
   var q=function(a,base){return base>0?a/base:0};
-  var L={mort:q(M,PL),prior:q(M+prior,PL),debt:q(debt,PL)},T={mort:q(M,PT),prior:q(M+prior,PT),debt:q(debt,PT)};
+  var L={mort:q(M,PL),prior:q(M+prior,PL),debt:q(debt,PL)},T={mort:q(M,PT),prior:q(M+prior,PT),debt:q(debtT,PT)};
   L.ok=P>0&&L.mort<=sd.lm+1e-9&&L.debt<=sd.ld+1e-9;T.ok=P>0&&T.mort<=sd.tm+1e-9&&T.prior<=sd.tp+1e-9&&T.debt<=sd.td+1e-9;
-  L.max=P>0&&L.mort<=sd.lm+1e-9?Math.max(0,PL*sd.ld-M-prior):0;T.max=P>0&&T.mort<=sd.tm+1e-9&&T.prior<=sd.tp+1e-9?Math.max(0,PT*sd.td-M-prior):0;
+  L.max=P>0&&L.mort<=sd.lm+1e-9?Math.max(0,PL*sd.ld-M-prior):0;T.max=P>0&&T.mort<=sd.tm+1e-9&&T.prior<=sd.tp+1e-9?Math.max(0,PT*sd.td-M-priorD):0;
   var vac=list.filter(function(o){return o.vac});
   /* 다세대: 호실마다 면적 비율로 주택가격·담보를 나눠 계산 (현화리 290-4 시트와 같은 식) */
   var multi=null;if(b.hugMulti){var ru=b.hugRefUnit&&S.u[b.hugRefUnit]?S.u[b.hugRefUnit]:null,ra=ru?(+ru.area||0):0,per=ra>0?(+b.hugRefPrice||0)/ra:0,us=ulist(bid),ta=us.reduce(function(s2,u){return s2+(+u.area||0)},0);
     multi={pubMode:src==="pub",ru:ru,per:per,ta:ta,rows:us.map(function(u){var a=+u.area||0,pr=src==="pub"?(+u.pub||0)*1.4:a*per,mo=ta>0?M*a/ta:0,dp=(cu&&u.id===cu.id)?dep:(+hugU(bid,u).deposit||0),g=dp+mo;return {u:u,a:a,pr:pr,mo:mo,dp:dp,g:g,rl:pr>0?g/pr:0,rt:pr>0?g/(pr*0.9):0}})}}
-  return {P:P,src:src,PL:PL,PT:PT,M:M,cu:cu,dep:dep,list:list,prior:prior,debt:debt,L:L,T:T,sd:sd,vac:vac,multi:multi}}
+  return {P:P,src:src,PL:PL,PT:PT,M:M,cu:cu,dep:dep,list:list,prior:prior,debt:debt,lateAmt:lateAmt,priorD:priorD,debtT:debtT,late:list.filter(function(o){return o.late}),L:L,T:T,sd:sd,vac:vac,multi:multi}}
 function hugMultiHtml(bid,c){var m=c.multi;if(!m)return "";var b=S.b[bid],ro=S.canWrite?"":" readonly",dis=S.canWrite?"":" disabled",sd=c.sd;
   var pc=function(x){return (Math.round(x*1000)/10).toFixed(1)+"%"},col=function(v,lim){return '<b class="'+(v<=lim+1e-9?"neg":"pos")+'">'+pc(v)+'</b>'};
   var ro2='<option value="">기준 호실 고르기</option>'+ulist(bid).map(function(u){return '<option value="'+u.id+'"'+(m.ru&&m.ru.id===u.id?" selected":"")+'>'+esc(u.ho)+'</option>'}).join("");
@@ -1560,15 +1564,16 @@ function hugCard(bid){var b=S.b[bid],c=hugCalc(bid),sd=c.sd,ro=S.canWrite?"":" r
     '<div class="scroller"><table class="tbl hug-t"><thead><tr><th class="l">구분</th><th>임대인<br><small>주택가액 '+won(c.PL)+(c.src==="pub"?' (공시 ×140%)':'')+'</small></th><th>기준</th><th>임차인<br><small>주택가액 '+won(c.PT)+'</small></th><th>기준</th></tr></thead><tbody>'+
      '<tr><td class="l">담보비율<br><small class="muted">근저당 '+won(c.M)+'</small></td>'+cell(c.L.mort,sd.lm)+'<td>'+std("lm")+'</td>'+cell(c.T.mort,sd.tm)+'<td>'+std("tm")+'</td></tr>'+
      '<tr><td class="l">선순위 채권 비율<br><small class="muted">근저당 + 선순위 보증금 '+won(c.M+c.prior)+'</small></td>'+cell(c.L.prior,null)+'<td class="muted">–</td>'+cell(c.T.prior,sd.tp)+'<td>'+std("tp")+'</td></tr>'+
-     '<tr><td class="l">사업장 부채비율<br><small class="muted">근저당 + 선순위 + 계약 '+won(c.debt)+'</small></td>'+cell(c.L.debt,sd.ld)+'<td>'+std("ld")+'</td>'+cell(c.T.debt,sd.td)+'<td>'+std("td")+'</td></tr>'+
+     '<tr><td class="l">사업장 부채비율<br><small class="muted">근저당 + 선순위 + 계약 '+won(c.debt)+'</small>'+(c.lateAmt?'<br><small class="pos">임차인: 후순위 '+c.late.length+'곳 '+won(c.lateAmt)+' 빼고 '+won(c.debtT)+'</small>':'')+'</td>'+cell(c.L.debt,sd.ld)+'<td>'+std("ld")+'</td>'+cell(c.T.debt,sd.td)+'<td>'+std("td")+'</td></tr>'+
      '</tbody><tfoot><tr><td class="l">결과</td><td colspan="2">'+verdict(c.L.ok,c.L.max,"임대인")+'</td><td colspan="2">'+verdict(c.T.ok,c.T.max,"임차인")+'</td></tr></tfoot></table></div>'+
-    '<details class="hug-d"'+(hugSimOn(bid)?' open':'')+'><summary>선순위 보증금 합계 <b class="num">'+won(c.prior)+'</b>'+(c.vac.length?' <span class="tag warn">공실 4,800만 가정 '+c.vac.length+'곳</span>':'')+' <span class="muted">· 호실별 보기</span></summary><div class="scroller"><table class="tbl"><thead><tr><th>호수</th><th>임차인</th><th>넣은 금액</th><th class="l">비고</th></tr></thead><tbody>'+
+    '<details class="hug-d"'+(hugSimOn(bid)?' open':'')+'><summary>선순위 보증금 합계 <b class="num">'+won(c.prior)+'</b>'+(c.vac.length?' <span class="tag warn">공실 4,800만 가정 '+c.vac.length+'곳</span>':'')+' <span class="muted">· 호실별 보기</span></summary><div class="scroller"><table class="tbl"><thead><tr><th>호수</th><th>임차인</th><th>넣은 금액</th><th>전입일</th><th>확정일자</th><th class="l">비고</th></tr></thead><tbody>'+
       c.list.map(function(o){var sm=hugSimOn(bid)&&!o.me,so=sm?(S.hugSim[bid].u[o.u.id]||null):null,st=hugSt(o.u),id=bid+'|'+o.u.id;
         var who=sm?'<select class="sel hs" data-hsim="'+id+'|st"><option value="live"'+(st==="live"?" selected":"")+'>'+(o.u.name&&o.u.name!=="(가상 입주)"?esc(o.u.name):"거주")+'</option><option value="frn"'+(st==="frn"?" selected":"")+'>외국인</option><option value="vac"'+(st==="vac"?" selected":"")+'>공실</option></select>':(o.u.name?esc(o.u.name):'<span class="muted">공실</span>');
         var amt=o.me?'–':sm&&st!=="vac"?'<input class="cell w hs" inputmode="numeric" data-hsim="'+id+'|dep" value="'+won(+o.u.deposit||0)+'" title="보증금">'+(o.amt!==(+o.u.deposit||0)?'<br><small class="muted">넣은 금액 '+won(o.amt)+'</small>':''):won(o.amt);
-        return '<tr'+(o.me?' class="cur"':so?' class="hug-srow"':o.vac?' class="hug-vrow"':'')+'><td>'+esc(o.u.ho)+'</td><td>'+who+'</td><td class="num">'+amt+'</td><td class="l muted">'+esc(o.why)+(so?' <b class="sim-t">바꿈</b>':'')+'</td></tr>'}).join("")+
+        var ou=S.u[o.u.id]||o.u,dc=function(f,ph){return !ou.name?'':S.canWrite?'<input class="cell hs hd" type="date" data-hfx="'+ou.id+'|'+f+'" value="'+esc(ou[f]||"")+'" title="'+ph+'">'+(f==="jeonip"&&!ou.jeonip&&ou.moveIn?'<br><small class="muted">입주일 '+esc(ou.moveIn)+'</small>':''):'<span class="num">'+esc(ou[f]||(f==="jeonip"?ou.moveIn:"")||"")+'</span>'};
+        return '<tr'+(o.me?' class="cur"':so?' class="hug-srow"':o.late?' class="hug-lrow"':o.vac?' class="hug-vrow"':'')+'><td>'+esc(o.u.ho)+'</td><td>'+who+'</td><td class="num">'+amt+'</td><td>'+dc("jeonip","전입신고일 (비우면 입주일)")+'</td><td>'+dc("fixDate","확정일자")+'</td><td class="l muted">'+esc(o.why)+(o.late?' <b class="pos">후순위 · 임차인 부채비율에서 뺌</b>':'')+(so?' <b class="sim-t">바꿈</b>':'')+'</td></tr>'}).join("")+
     '</tbody></table></div></details>'+hugMultiHtml(bid,c)+
-    '<p class="note">선순위 보증금은 계약 호실을 뺀 나머지 호실의 지금 보증금으로 자동 계산합니다. 외국인 호실(호실 화면의 <b>외국인</b> 체크)과 101호가 아닌 공실은 '+won(HUG_FRN)+'원, 101호가 공실이면 '+won(HUG_101)+'원을 넣습니다. 감정평가액이 있으면 감정평가액으로, 없으면 공시가격의 140%로 계산합니다(감정평가 기간이 지났고 공시가격이 있으면 공시가격으로). 기준 %는 모든 건물에 같이 적용됩니다. 실제 심사 결과와 다를 수 있으니 참고용으로 보세요.</p></div>';
+    '<p class="note">선순위 보증금은 계약 호실을 뺀 나머지 호실의 지금 보증금으로 자동 계산합니다. 외국인 호실(호실 화면의 <b>외국인</b> 체크)과 101호가 아닌 공실은 '+won(HUG_FRN)+'원, 101호가 공실이면 '+won(HUG_101)+'원을 넣습니다. 감정평가액이 있으면 감정평가액으로, 없으면 공시가격의 140%로 계산합니다(감정평가 기간이 지났고 공시가격이 있으면 공시가격으로). 전입일·확정일자를 적으면, 계약 호실보다 늦게 순위를 얻은 호실(전입 다음날과 확정일자 중 늦은 날 기준)은 <b>후순위</b>로 보고 임차인 부채비율(보증한도)에서는 빼고, 80% 선순위 채권 비율에는 그대로 넣습니다(허그 안내: 후순위·공실 최우선변제금 포함). 두 날짜 중 하나라도 비어 있으면 선순위로 계산합니다. 기준 %는 모든 건물에 같이 적용됩니다. 실제 심사 결과와 다를 수 있으니 참고용으로 보세요.</p></div>';
   return h}
 
 function rateRowHtml(l,i){var ro=S.canWrite?"":" readonly",rs=(l.rates||[]);
@@ -1643,6 +1648,7 @@ document.addEventListener("change",function(e){var t=e.target,a;
   if((a=t.getAttribute("data-frn"))){saveUnit(a,{foreign:t.checked});t.blur();render();return}
   if((a=t.getAttribute("data-hug"))){var q7=a.split("|"),hb=q7[0],hf=q7[1],hv=t.value;if(hf==="hugAppr"||hf==="hugPub"||hf==="hugPrice"||hf==="hugMort"||hf==="hugDep"||hf==="hugRefPrice")hv=toNum(hv);else if(hf==="hugLord"||hf==="hugTen")hv=hv===""?"":toNum(hv);var o7={};o7[hf]=hv;if(hf==="hugUnit")o7.hugDep=0;saveBld(hb,o7);if(t.tagName==="SELECT"){t.blur();render()}else sched();return}
   if((a=t.getAttribute("data-huglord"))){saveBld(a,{hugLordIssued:t.checked});t.blur();render();return}
+  if((a=t.getAttribute("data-hfx"))){var qx=a.split("|"),px={};px[qx[1]]=t.value;saveUnit(qx[0],px);t.blur();render();return}
   if((a=t.getAttribute("data-hsim"))){var qs=a.split("|"),sb=S.hugSim[qs[0]];if(!sb)return;var ou=S.u[qs[1]]||{},so=sb.u[qs[1]]||{};if(qs[2]==="st")so.st=t.value;else so.dep=toNum(t.value);
     var same=(so.st==null||so.st===hugSt(ou))&&(so.dep==null||so.dep===(+ou.deposit||0));if(same)delete sb.u[qs[1]];else sb.u[qs[1]]=so;t.blur();render();return}
   if((a=t.getAttribute("data-hugpre"))){saveBld(a,{hugPrelim:t.checked});if(!t.checked)S.hugView[a]="";t.blur();render();return}

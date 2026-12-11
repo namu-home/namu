@@ -1502,7 +1502,7 @@ function hugSrcOf(b){if(b.hugPrelim)return hugPub(b)>0?"pub":"";var a=hugAppr(b)
 S.hugView={};S.hugSim={};
 /* 가상 계산: 허그 카드에서 다른 호실 보증금·거주 상태를 바꿔 보기 (저장 안 함, 화면을 새로 열면 사라짐) */
 function hugSimOn(bid){var s=S.hugSim[bid];return !!(s&&s.on)}
-function hugU(bid,u){var s=S.hugSim[bid];if(!s||!s.on)return u;var o=s.u[u.id];if(!o)return u;var x=Object.assign({},u);if(o.dep!=null)x.deposit=o.dep;if(o.st){x.name=o.st==="vac"?"":(u.name||"(가상 입주)");x.foreign=o.st==="frn"}x._sim=1;return x}
+function hugU(bid,u){var s=S.hugSim[bid];if(!s||!s.on)return u;var o=s.u[u.id];if(!o)return u;var x=Object.assign({},u);if(o.dep!=null)x.deposit=o.dep;if(o.jeonip!=null)x.jeonip=o.jeonip;if(o.fixDate!=null)x.fixDate=o.fixDate;if(o.st){x.name=o.st==="vac"?"":(u.name||"(가상 입주)");x.foreign=o.st==="frn"}x._sim=1;return x}
 /* 우선변제 순위일 = 전입일 다음날과 확정일자 중 늦은 날. 계약 호실보다 늦은 호실 = 후순위 → 임차인 부채비율(보증한도)에서 뺌, 80% 선순위 채권 비율에는 그대로 넣음 */
 function hugRank(u){var j=pd(u.jeonip||u.moveIn),f=pd(u.fixDate||u.moveIn);if(!j||!f)return null;var j1=new Date(j.getFullYear(),j.getMonth(),j.getDate()+1);return j1>f?j1:f}
 function hugSt(u){return !u.name?"vac":u.foreign?"frn":"live"}
@@ -1511,7 +1511,7 @@ function hugCalc(bid){var b=S.b[bid]||{},sd=hugStd(),src=hugExp(bid)?"appr":hugS
   /* 임차인(전세보증금반환보증): 단독·다가구·다세대 주택가격은 공시가격 × 140%를 먼저 씀, 공시가격이 없을 때만 감정평가액(다세대는 감정평가액 × 90%) */
   var pubV=hugPub(b),srcT=pubV>0?"pub":src,PTb=pubV>0?pubV*1.4:(src==="appr"?P*(b.hugMulti?0.9:1):P),PT=PTb*((b.hugTen==null||b.hugTen==="")?90:+b.hugTen)/100;
   var cu=b.hugUnit&&S.u[b.hugUnit]&&S.u[b.hugUnit].bid===bid?S.u[b.hugUnit]:null,dep=cu?((+b.hugDep>0)?+b.hugDep:(+cu.deposit||0)):0;
-  var myR=cu?hugRank(cu):null;
+  var myR=cu?hugRank(hugU(bid,cu)):null;
   var list=ulist(bid).map(function(u){u=hugU(bid,u);if(cu&&u.id===cu.id)return {u:u,amt:0,why:"계약 호실 (아래에서 따로 계산)",me:true};var x=hugPrior(u),r=u.name?hugRank(u):null,late=!!(myR&&r&&r>myR);return {u:u,amt:x.amt,why:x.why,vac:!!x.vac,late:late}}),prior=list.reduce(function(s,o){return s+o.amt},0),debt=M+prior+dep;
   var lateAmt=list.reduce(function(s,o){return s+(o.late?o.amt:0)},0),priorD=prior-lateAmt,debtT=M+priorD+dep;
   var q=function(a,base){return base>0?a/base:0};
@@ -1573,7 +1573,7 @@ function hugCard(bid){var b=S.b[bid],c=hugCalc(bid),sd=c.sd,ro=S.canWrite?"":" r
       c.list.map(function(o){var sm=hugSimOn(bid)&&!o.me,so=sm?(S.hugSim[bid].u[o.u.id]||null):null,st=hugSt(o.u),id=bid+'|'+o.u.id;
         var who=sm?'<select class="sel hs" data-hsim="'+id+'|st"><option value="live"'+(st==="live"?" selected":"")+'>'+(o.u.name&&o.u.name!=="(가상 입주)"?esc(o.u.name):"거주")+'</option><option value="frn"'+(st==="frn"?" selected":"")+'>외국인</option><option value="vac"'+(st==="vac"?" selected":"")+'>공실</option></select>':(o.u.name?esc(o.u.name):'<span class="muted">공실</span>');
         var amt=o.me?'–':sm&&st!=="vac"?'<input class="cell w hs" inputmode="numeric" data-hsim="'+id+'|dep" value="'+won(+o.u.deposit||0)+'" title="보증금">'+(o.amt!==(+o.u.deposit||0)?'<br><small class="muted">넣은 금액 '+won(o.amt)+'</small>':''):won(o.amt);
-        var ou=S.u[o.u.id]||o.u,dc=function(f,ph){return !ou.name?'':S.canWrite?'<input class="cell hs hd" type="date" data-hfx="'+ou.id+'|'+f+'" value="'+esc(ou[f]||ou.moveIn||"")+'" title="'+ph+'">':'<span class="num">'+esc(ou[f]||ou.moveIn||"")+'</span>'};
+        var ou=hugSimOn(bid)?o.u:(S.u[o.u.id]||o.u),dc=function(f,ph){return !ou.name?'':S.canWrite?'<input class="cell hs hd" type="date" data-hfx="'+ou.id+'|'+f+'" value="'+esc(ou[f]||ou.moveIn||"")+'" title="'+ph+'">':'<span class="num">'+esc(ou[f]||ou.moveIn||"")+'</span>'};
         return '<tr'+(o.me?' class="cur"':so?' class="hug-srow"':o.late?' class="hug-lrow"':o.vac?' class="hug-vrow"':'')+'><td>'+esc(o.u.ho)+'</td><td>'+who+'</td><td class="num">'+amt+'</td><td>'+dc("jeonip","전입신고일 (비우면 입주일)")+'</td><td>'+dc("fixDate","확정일자 (비우면 입주일)")+'</td><td class="l muted">'+esc(o.why)+(o.late?' <b class="pos">후순위 · 임차인 부채비율에서 뺌</b>':'')+(so?' <b class="sim-t">바꿈</b>':'')+'</td></tr>'}).join("")+
     '</tbody></table></div></details>'+hugMultiHtml(bid,c)+
     '<p class="note">선순위 보증금은 계약 호실을 뺀 나머지 호실의 지금 보증금으로 자동 계산합니다. 외국인 호실(호실 화면의 <b>외국인</b> 체크)과 101호가 아닌 공실은 '+won(HUG_FRN)+'원, 101호가 공실이면 '+won(HUG_101)+'원을 넣습니다. <b>임대인</b>(임대보증금보증)은 감정평가액이 있으면 감정평가액, 없으면 공시가격의 140%를 주택가격으로 보고 부채비율 90%까지(감정평가 기간이 지났으면 공시가격). <b>임차인</b>(전세보증금반환보증)은 공시가격이 있으면 감정평가액이 있어도 공시가격 × 140%를 쓰고(다세대 감정평가액은 × 90%), 여기에 90%를 곱한 주택가액으로 계산합니다. 전입일·확정일자를 적으면, 계약 호실보다 늦게 순위를 얻은 호실(전입 다음날과 확정일자 중 늦은 날 기준)은 <b>후순위</b>로 보고 임차인 부채비율(보증한도)에서는 빼고, 80% 선순위 채권 비율에는 그대로 넣습니다(허그 안내: 후순위·공실 최우선변제금 포함). 전입일·확정일자를 비워 두면 입주일로 계산하고, 입주일도 없으면 선순위로 계산합니다. 기준 %는 모든 건물에 같이 적용됩니다. 실제 심사 결과와 다를 수 있으니 참고용으로 보세요.</p></div>';
@@ -1651,9 +1651,10 @@ document.addEventListener("change",function(e){var t=e.target,a;
   if((a=t.getAttribute("data-frn"))){saveUnit(a,{foreign:t.checked});t.blur();render();return}
   if((a=t.getAttribute("data-hug"))){var q7=a.split("|"),hb=q7[0],hf=q7[1],hv=t.value;if(hf==="hugAppr"||hf==="hugPub"||hf==="hugPrice"||hf==="hugMort"||hf==="hugDep"||hf==="hugRefPrice")hv=toNum(hv);else if(hf==="hugLord"||hf==="hugTen")hv=hv===""?"":toNum(hv);var o7={};o7[hf]=hv;if(hf==="hugUnit")o7.hugDep=0;saveBld(hb,o7);if(t.tagName==="SELECT"){t.blur();render()}else sched();return}
   if((a=t.getAttribute("data-huglord"))){saveBld(a,{hugLordIssued:t.checked});t.blur();render();return}
-  if((a=t.getAttribute("data-hfx"))){var qx=a.split("|"),px={},xu=S.u[qx[0]]||{};px[qx[1]]=t.value===(xu.moveIn||"")?"":t.value; /* 입주일과 같으면 비워 두어 입주일을 따라감 */saveUnit(qx[0],px);t.blur();render();return}
+  if((a=t.getAttribute("data-hfx"))){var qx=a.split("|"),px={},xu=S.u[qx[0]]||{};
+    if(hugSimOn(xu.bid)){var sbx=S.hugSim[xu.bid],sox=sbx.u[qx[0]]||{};sox[qx[1]]=t.value===(xu[qx[1]]||xu.moveIn||"")?null:t.value;if(sox[qx[1]]==null)delete sox[qx[1]];if(Object.keys(sox).length)sbx.u[qx[0]]=sox;else delete sbx.u[qx[0]];t.blur();render();return} /* 가상 계산 중에는 저장 안 함 */px[qx[1]]=t.value===(xu.moveIn||"")?"":t.value; /* 입주일과 같으면 비워 두어 입주일을 따라감 */saveUnit(qx[0],px);t.blur();render();return}
   if((a=t.getAttribute("data-hsim"))){var qs=a.split("|"),sb=S.hugSim[qs[0]];if(!sb)return;var ou=S.u[qs[1]]||{},so=sb.u[qs[1]]||{};if(qs[2]==="st")so.st=t.value;else so.dep=toNum(t.value);
-    var same=(so.st==null||so.st===hugSt(ou))&&(so.dep==null||so.dep===(+ou.deposit||0));if(same)delete sb.u[qs[1]];else sb.u[qs[1]]=so;t.blur();render();return}
+    var same=(so.st==null||so.st===hugSt(ou))&&(so.dep==null||so.dep===(+ou.deposit||0))&&so.jeonip==null&&so.fixDate==null;if(same)delete sb.u[qs[1]];else sb.u[qs[1]]=so;t.blur();render();return}
   if((a=t.getAttribute("data-hugpre"))){saveBld(a,{hugPrelim:t.checked});if(!t.checked)S.hugView[a]="";t.blur();render();return}
   if((a=t.getAttribute("data-hugmulti"))){saveBld(a,{hugMulti:t.checked});t.blur();render();return}
   if((a=t.getAttribute("data-hugstd"))){var sd7=hugStd();sd7[a]=toNum(t.value)/100;S.hug=sd7;saveHugStd();sched();return}

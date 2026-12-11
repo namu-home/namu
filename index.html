@@ -1202,9 +1202,9 @@ function hugSheet(bid){var b=S.b[bid];if(!b)return "";var c=hugCalc(bid),sd=c.sd
     '<tr><th rowspan="3">부채</th><td>근저당권 합계</td><td class="n" colspan="2">'+won(c.M)+'</td><th colspan="2">기준</th></tr>'+
     '<tr><td>선순위 보증금 합계</td><td class="n" colspan="2">'+won(c.prior)+(c.lateAmt?'<br><small>임차인 부채비율은 후순위 '+won(c.lateAmt)+' 빼고 '+won(c.priorD)+'</small>':'')+'</td><th>임대인</th><th>임차인</th></tr>'+
     '<tr><td>계약 호실'+(c.cu?' ('+esc(c.cu.ho)+')':'')+'</td><td class="n" colspan="2">'+W(c.dep)+'</td><td></td><td></td></tr>'+
-    '<tr><th rowspan="3">비율</th><td>담보비율<br><small>담보 '+won(c.M)+'</small></td><td>'+pc(c.L.mort)+' '+ok(c.L.mort,sd.lm)+'</td><td>'+pc(c.T.mort)+' '+ok(c.T.mort,sd.tm)+'</td><td>'+pc(sd.lm)+'</td><td>'+pc(sd.tm)+'</td></tr>'+
-    '<tr><td>선순위 채권 비율<br><small>선순위 채권 '+won(c.M+c.prior)+'</small></td><td>'+pc(c.L.prior)+'</td><td>'+pc(c.T.prior)+' '+ok(c.T.prior,sd.tp)+'</td><td></td><td>'+pc(sd.tp)+'</td></tr>'+
-    '<tr><td>사업장 부채비율<br><small>부채 '+won(c.debt)+(c.lateAmt?'<br>임차인 '+won(c.debtT)+' (후순위 제외)':'')+'</small></td><td>'+pc(c.L.debt)+' '+ok(c.L.debt,sd.ld)+'</td><td>'+pc(c.T.debt)+' '+ok(c.T.debt,sd.td)+'</td><td>'+pc(sd.ld)+'</td><td>'+pc(sd.td)+'</td></tr>'+
+    '<tr><th rowspan="3">비율</th><td>담보비율</td><td>'+pc(c.L.mort)+' '+ok(c.L.mort,sd.lm)+'</td><td>'+pc(c.T.mort)+' '+ok(c.T.mort,sd.tm)+'</td><td>'+pc(sd.lm)+'</td><td>'+pc(sd.tm)+'</td></tr>'+
+    '<tr><td>선순위 채권 비율</td><td>'+pc(c.L.prior)+'</td><td>'+pc(c.T.prior)+' '+ok(c.T.prior,sd.tp)+'</td><td></td><td>'+pc(sd.tp)+'</td></tr>'+
+    '<tr><td>사업장 부채비율</td><td>'+pc(c.L.debt)+' '+ok(c.L.debt,sd.ld)+'</td><td>'+pc(c.T.debt)+' '+ok(c.T.debt,sd.td)+'</td><td>'+pc(sd.ld)+'</td><td>'+pc(sd.td)+'</td></tr>'+
     '<tr class="sum"><th>결과</th><td>'+(ex?'예상':'')+'</td><td>임대인 '+(c.P?(c.L.ok?"가능":"불가"):"-")+'</td><td>임차인 '+(c.PT?(c.T.ok?"가능":"불가"):"-")+'</td><td colspan="2"></td></tr></table>';
   h+='<p class="foot">'+(c.cu?'계약 호실 보증금 최대 — 임대인 '+won(c.L.max)+' · 임차인 '+won(c.T.max)+'<br>':'')+
     (hugAppr(b)?'감정평가액 '+won(hugAppr(b))+(b.hugPrelim?' (예비)':'')+(b.hugDate?' · 평가일 '+esc(b.hugDate):'')+(hv?' · 유효기간 '+fd(hv.end)+(hv.ok?'':' (지남)'):'')+'<br>':'')+

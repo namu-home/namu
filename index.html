@@ -1739,7 +1739,7 @@ document.addEventListener("click",function(e){
   if(el.hasAttribute("data-confirm")&&armed!==el){if(armed){armed.classList.remove("armed");armed.textContent=armed._t}armed=el;el._t=el.textContent;el.textContent=el.getAttribute("data-confirm");el.classList.add("armed");clearTimeout(armT);armT=setTimeout(function(){if(armed){armed.classList.remove("armed");armed.textContent=armed._t;armed=null}},3000);return}
   armed=null;
   if(el.hasAttribute("data-go")){go(el.getAttribute("data-go"));return}
-  if(el.hasAttribute("data-filter")){S.filter=el.getAttribute("data-filter");render();return}
+  if(el.hasAttribute("data-filter")){var fv=el.getAttribute("data-filter");S.filter=(fv!=="all"&&S.filter===fv)?"all":fv;render();return} /* 이미 고른 칩을 다시 누르면 전체로 */
   var act=el.getAttribute("data-act"),uid=el.getAttribute("data-u"),bid=el.getAttribute("data-b"),i=+el.getAttribute("data-i");
   if(act==="fold"){S.fold[bid]=!S.fold[bid];saveFold();render()}
   else if(act==="fold-all"){blist().forEach(function(b){S.fold[b.id]=true});saveFold();render()}

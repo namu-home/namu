@@ -1547,7 +1547,6 @@ function bankEv(){if(!S.isOwner||!S.bank)return [];var AC=bankAccts(),M=bankM(),
   var mc=AC.filter(function(a){return !has(cur,a.id)});
   if(mc.length&&TODAY>=dc)out.push({g:trYm(cur),d:dc,t:"통장 잔액",k:"warn",h:"#bank",x:(mc.length===AC.length?"":mc.map(function(a){return a.name}).join(", ")+" ")+"잔액 입력"});
   return out}
-function bankNotify(){if(S.bankTold||!S.isOwner||!S.bank)return;if(!S.got||!S.got.b){setTimeout(bankNotify,1500);return}S.bankTold=1;var L=bankEv();if(!L.length)return;setTimeout(function(){toast("🏦 통장 잔액을 적을 때가 지났습니다: "+L.map(function(o){return o.g+" "+(o.x.replace(/ ?잔액 입력$/,"")||"모든 통장")}).join(" · ")+" → 통장 탭",8000)},1500)}
 function saveBank(){var b=S.bank||{};var o={day:b.day||"end",accts:bankAccts().map(function(a){return {id:a.id,name:a.name}}),m:bankM()};S.bank=o;save("private/bank",function(){return S.db.doc("private/bank").set(o)})}
 function bankCard(){if(!S.isOwner)return '';var AC=bankAccts(),M=bankM(),sel=S.bankSel&&(S.bankSel==="all"||AC.some(function(a){return a.id===S.bankSel}))?S.bankSel:"all",n=(S.trRange||12)===6?7:13,ms=[];
   for(var i=n-1;i>=0;i--){var d=new Date(TODAY.getFullYear(),TODAY.getMonth()-i,1),ym=ymOf(d),v=bankVal(M[ym],sel);ms.push({ym:ym,cur:!i,v:{bal:v||0},has:v!=null})}
@@ -2115,7 +2114,7 @@ Promise.all([window.claude&&window.claude.use?window.claude.use("db"):Promise.re
   S.db=db;
   setTimeout(function(){if(S.got.b&&S.got.u)return;var v=$("#view");if(!v||!/splash/.test(v.innerHTML))return;
     var bt2=document.getElementById("boot");if(bt2)bt2.remove();v.innerHTML='<div class="splash"><b>데이터가 아직 도착하지 않았습니다</b>저장소에는 연결됐지만 건물 '+(S.got.b?"✓":"…")+' · 호실 '+(S.got.u?"✓":"…")+' · 입금내역 '+(S.got.l?"✓":"…")+' 자료를 기다리는 중입니다. 인터넷 연결을 확인하고 다시 불러와 주세요.<div style="margin-top:12px"><button type="button" class="btn p" onclick="location.reload()">다시 불러오기</button></div></div>'},15000);
-  if(user&&user.isOwner){Promise.resolve(user.isOwner()).then(function(v){if(v){S.isOwner=true;db.doc("private/bank").onSnapshot(function(d){S.bank=d.exists?d.data():{};sched();setTimeout(bankNotify,2500)},function(){})}}).catch(function(){})}
+  if(user&&user.isOwner){Promise.resolve(user.isOwner()).then(function(v){if(v){S.isOwner=true;db.doc("private/bank").onSnapshot(function(d){S.bank=d.exists?d.data():{};sched()},function(){})}}).catch(function(){})}
   if(user&&user.can){Promise.resolve(user.can("data.write")).then(function(v){if(v===false){S.canWrite=false;sched()}}).catch(function(){})}
   listen("buildings","b",function(s){var o={};s.docs.forEach(function(d){o[d.id]=Object.assign({id:d.id},d.data())});S.b=o});
   listen("units","u",function(s){var o={};s.docs.forEach(function(d){o[d.id]=Object.assign({id:d.id},d.data())});S.u=o});

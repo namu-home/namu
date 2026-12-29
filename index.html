@@ -1595,6 +1595,13 @@ function viewTrend(bid){var rg=S.trRange||12,ms=trMonths(bid,rg===6?7:13),wn=fun
   setTimeout(trendSnap,300);return h}
 
 function jongYear(){return jongRows().reduce(function(s,r){return s+(+r.amount||0)},0)}
+/* 달별 금액 파일 {kind:"namu-exp-mon", items:[{bid, name, memo, mon:{"YYYY-MM":금액}}]} → 같은 건물·같은 이름 항목(없으면 새로)을 매달 입력으로, 빈 달만 채움 */
+function exImport(d){if(!d||d.kind!=="namu-exp-mon"||!Array.isArray(d.items))throw 0;var rows=(S.exp.rows||[]).slice(),nAdd=0,nFill=0,nSkip=0,nb=0,miss=[];
+  d.items.forEach(function(it){if(!S.b[it.bid]){miss.push(it.bid);return}var k=-1;rows.forEach(function(r,i){if(k<0&&r.bid===it.bid&&String(r.name||"").replace(/\s/g,"")===String(it.name).replace(/\s/g,""))k=i});
+    var r=k<0?{bid:it.bid,name:it.name,amount:0,cycle:"v",memo:"",mon:{}}:Object.assign({},rows[k]);if(k<0)nAdd++;r.cycle="v";r.mon=Object.assign({},r.mon||{});
+    Object.keys(it.mon||{}).forEach(function(ym){if(r.mon[ym]!=null&&r.mon[ym]!==""){nSkip++;return}r.mon[ym]=+it.mon[ym]||0;nFill++});
+    if(it.memo&&String(r.memo||"").indexOf(it.memo)<0)r.memo=(r.memo?r.memo+" · ":"")+it.memo;if(k<0)rows.push(r);else rows[k]=r;nb++});
+  S.exp.rows=rows;saveExp();render();toast("📥 "+nb+"개 건물 · "+nFill+"달 채움"+(nAdd?" · 새 항목 "+nAdd+"개":"")+(nSkip?" · 이미 적힌 "+nSkip+"달은 그대로":"")+(miss.length?" · 없는 건물 "+miss.length+"개 건너뜀":""),7000)}
 function saveExp(){var d={rows:(S.exp.rows||[]).slice(),jong:jongRows()};if(Array.isArray(S.exp.tax))d.tax=S.exp.tax.slice();save("meta/expenses",function(){return S.db.doc("meta/expenses").set(d)})}
 var EX_NAMES=["수도세","공동전기","인터넷·TV","재산세","청소비","승강기 유지보수","소방 점검","화재보험","정화조","수선비"];
 function expCard(id){var ro=S.canWrite?"":" readonly",rs=[];(S.exp.rows||[]).forEach(function(r,i){if(r.bid===id)rs.push({r:r,i:i})});var mt=0;
@@ -1841,7 +1848,7 @@ function viewCosts(){var all=ulist(),t=totals(all);
     '</tbody><tfoot><tr><td class="l">합계</td><td class="num">'+won(S2.inc)+'</td><td class="num">'+won(S2.int)+'</td><td class="num">'+won(S2.ex)+'</td><td class="num">'+won(sp)+'</td><td class="num">'+won(net)+'</td><td class="num">'+won(S2.pay)+'</td><td class="num">'+won(cash)+'</td></tr></tfoot></table></div>'+
    '<div class="yield"><div class="sbox"><span class="l">월세 + 관리비</span><span class="n num">'+won(S2.inc)+'</span></div><div class="sbox"><span class="l">한 달 지출 합계</span><span class="n num">'+won(sp)+'</span></div><div class="sbox'+(net<0?" bad":" good")+'"><span class="l">순수익 (한 달)</span><span class="n num">'+won(net)+'</span></div><div class="sbox"><span class="l">순수익 (1년)</span><span class="n num">'+won(net*12)+'</span></div></div></div>';
   h+='<datalist id="ex-names">'+EX_NAMES.map(function(n){return '<option value="'+n+'">'}).join("")+'</datalist>';
-  h+='<div class="card-h" style="margin-top:6px"><h3>건물별 공과금 · 관리 비용</h3></div>'+blist().map(function(b){return expCard(b.id)}).join("");
+  h+='<div class="card-h" style="margin-top:6px"><h3>건물별 공과금 · 관리 비용</h3>'+(S.canWrite?'<button type="button" class="btn sm" data-act="ex-imp" title="정리해 받은 달별 금액 파일(.json)을 올려 매달 입력 칸을 채웁니다">📥 달별 금액 불러오기</button>':'')+'</div>'+blist().map(function(b){return expCard(b.id)}).join("");
   h+=taxCard();
   return h}
 
@@ -2076,6 +2083,7 @@ document.addEventListener("click",function(e){
   else if(act==="tx-del"){var tid=el.getAttribute("data-i");S.exp.tax=(S.exp.tax||[]).filter(function(r){return r.id!==tid});saveExp();render()}
   else if(act==="ex-add"){S.exp.rows=(S.exp.rows||[]).concat([{bid:bid,name:"",amount:0,cycle:"m",memo:""}]);saveExp();render()}
   else if(act==="ex-preset"){S.exp.rows=(S.exp.rows||[]).concat([["수도세","v"],["공동전기","v"],["인터넷·TV","m"]].map(function(x){return {bid:bid,name:x[0],amount:0,cycle:x[1],memo:""}}));saveExp();render()}
+  else if(act==="ex-imp"){var fi=document.createElement("input");fi.type="file";fi.accept=".json,application/json";fi.hidden=true;document.body.appendChild(fi);fi.onchange=function(){var f=fi.files&&fi.files[0];fi.remove();if(!f)return;var rd=new FileReader();rd.onload=function(){try{exImport(JSON.parse(rd.result))}catch(e){toast("파일을 읽지 못했습니다. 받은 .json 파일이 맞는지 확인해 주세요.",5000)}};rd.readAsText(f)};fi.click()}
   else if(act==="ex-mon"){S.exOpen=S.exOpen||{};S.exOpen[i]=!S.exOpen[i];render()}
   else if(act==="ex-del"){S.exOpen={};S.exp.rows=(S.exp.rows||[]).slice();S.exp.rows.splice(i,1);saveExp();render()}
   else if(act==="lr-open"){S.lrOpen=S.lrOpen||{};S.lrOpen[i]=!S.lrOpen[i];render()}

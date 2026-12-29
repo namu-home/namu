@@ -449,7 +449,7 @@ input[type=date]::-webkit-datetime-edit{display:inline-flex;justify-content:cent
 .tr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.tr-grid .tr-c:nth-child(-n+2){grid-column:1/-1}@media (max-width:760px){.tr-grid{grid-template-columns:1fr}}
 .tr-c{padding:14px 16px}.tr-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin-bottom:6px}.tr-t{font-weight:700;color:var(--muted);font-size:13px}.tr-n{font-size:22px}.tr-d{font-size:12px}.tr-d.up{color:var(--teal)}.tr-d.dn{color:var(--bad)}.tr-svg{width:100%;height:auto;display:block}.tr-box{position:relative;touch-action:pan-y;cursor:crosshair}.tr-gl{position:absolute;top:22px;bottom:26px;width:0;border-left:1px dashed var(--muted);display:none;pointer-events:none}.tr-tip{position:absolute;top:0;transform:translateX(-50%);background:var(--fg);color:var(--bg);border-radius:8px;padding:6px 10px;font-size:12px;line-height:1.35;white-space:nowrap;display:none;pointer-events:none;box-shadow:var(--shadow);text-align:center;z-index:2}.tr-tip b{display:block;font-weight:600;opacity:.8;font-size:11px}.tr-tip span{font-size:14px;font-weight:700}.tr-tip small{display:block;opacity:.75}.tr-box.on .tr-tip,.tr-box.on .tr-gl{display:block}
 .tr-rng{display:inline-flex;gap:4px;margin-left:auto}.tr-sum .tr-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:10px 0}.tr-sum .tr-row+.tr-row{border-top:1px solid var(--line)}.tr-sum .tr-row small{color:var(--muted)}.tr-sub{font-size:12px;color:var(--muted)}
-.vac-a{margin-top:10px}.vac-box{margin-top:10px;padding:10px 12px;border:1px solid var(--term-bg);border-radius:10px;background:var(--surface)}
+.vac-a{margin-top:10px}.mo-box{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.mo-box.on{padding:10px 12px;border-radius:10px;background:var(--surface2)}.mo-ck{display:inline-flex;gap:6px;align-items:center;cursor:pointer;font-weight:600}.mo-pw input{min-width:180px}.vac-box{margin-top:10px;padding:10px 12px;border:1px solid var(--term-bg);border-radius:10px;background:var(--surface)}
 .hug-sim{font-size:13px;background:var(--new-soft);border:1px solid var(--new-bg);border-radius:8px;padding:8px 10px;margin:0 0 10px;line-height:1.7}.tbl tr.hug-srow td{background:var(--new-soft)}.tbl tr.hug-lrow td{background:var(--surface2)}.cell.hd{width:118px}.sim-t{color:var(--new-bg);font-size:11px}.btn.t.on{background:var(--new-bg);color:var(--new-fg);border-color:var(--new-bg)}.sel.hs{min-width:84px;padding:3px 6px}.cell.hs{text-align:center;border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:3px 6px;width:130px}
 .hug-vac{font-size:12px;color:var(--warn);background:var(--warn-soft);border-radius:8px;padding:6px 10px;margin:0 0 10px}.tbl tr.hug-vrow td{background:var(--warn-soft)}.hug-m{margin-top:14px;border-top:1px solid var(--line2);padding-top:10px}.hug-m h4{margin:0 0 8px;font-size:14px;color:var(--accent-ink)}
 .hsum{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 16px;margin:2px 0 4px}.hsum h1{margin:0;font-size:24px;letter-spacing:-.04em}.hsum h1 small{font-size:13px;font-weight:600;color:var(--muted);margin-left:8px;letter-spacing:0}
@@ -583,6 +583,11 @@ function nextHtml(u){var n=u.next||{},ro=S.canWrite?"":" readonly",id=u.id;if(!u
     vacHtml(u)+prevHtml(u)+'</div>'}
 function prevHtml(u){var n=(S.dep||[]).filter(function(o){return o.uid===u.id}).length;return n?'<p class="nx-h">이 호실에서 나간 임차인 '+n+'명 · <a href="#expiry">만기 알림 화면 아래 <b>나간 임차인</b>에서 보기</a></p>':'';}
 /* 퇴실 처리(보증금 반환 · 공실): 새 임차인 없이 지금 임차인을 나간 임차인으로 옮기고 호실을 공실로. 입금내역도 함께 옮김 */
+/* 이사 나감(보증금 아직 못 돌려줌): 임차인 정보·보증금은 남기고 공실로 보이게, 자동 청구 멈춤 · 공실 비밀번호(doorPw) */
+function moHtml(u){var id=u.id,dis=S.canWrite?"":" disabled",pw='<label class="nx-f mo-pw"><span>🔒 공실 비밀번호</span><input class="inp" data-mopw="'+id+'" value="'+esc(u.doorPw||"")+'" placeholder="현관·도어락 비밀번호"'+(S.canWrite?"":" readonly")+'></label>';
+  if(!u.name)return '<div class="mo-box"><span class="tag etc">공실</span>'+pw+'</div>';
+  return '<div class="mo-box'+(u.movedOut?' on':'')+'"><label class="mo-ck"><input type="checkbox" data-mo="'+id+'"'+(u.movedOut?" checked":"")+dis+'> 🚚 이사 나감 <small class="muted">(보증금은 아직 못 돌려줌)</small></label>'+
+    (u.movedOut?'<span class="tag etc">공실 · 보증금 미반환 '+won(u.deposit)+'원</span><label class="nx-f"><span>나간 날</span><input class="inp" type="date" data-moat="'+id+'" value="'+esc(u.movedOutAt||"")+'"'+dis+'></label>'+pw+'<span class="topt-n">자동 청구는 멈추고, 입주 세대·월세 합계에서는 빠집니다. 보증금을 돌려주면 아래 <b>🔑 퇴실 처리</b>를 하세요.</span>':'')+'</div>'}
 function vacHtml(u){if(!S.canWrite||!u.name)return '';var id=u.id,v=S.vac&&S.vac.id===id?S.vac:null;
   if(!v)return '<div class="vac-a"><button type="button" class="btn sm" data-act="vac-open" data-u="'+id+'">🔑 퇴실 처리 (보증금 반환 · 공실)</button></div>';
   return '<div class="vac-box"><b>퇴실 처리</b> · '+esc(u.name)+'<div class="nx-g"><label class="nx-f"><span>퇴실일</span><input class="inp" type="date" data-vac="out" value="'+esc(v.out)+'"></label><label class="nx-f"><span>돌려준 보증금</span><input class="inp" inputmode="numeric" data-vac="ret" value="'+won(v.ret)+'"></label><label class="nx-f"><span>메모</span><input class="inp" data-vac="memo" value="'+esc(v.memo||"")+'" placeholder="예: 관리비 정산 후 반환"></label></div>'+
@@ -591,13 +596,13 @@ function vacDo(uid){var u=S.u[uid],v=S.vac;if(!u||!v||v.id!==uid)return;
   var old={uid:uid,bid:u.bid,ho:u.ho,name:u.name||"",phone:u.phone||"",deposit:+u.deposit||0,rent:+u.rent||0,mgmt:+u.mgmt||0,moveIn:u.moveIn||"",expiry:u.expiry||"",out:v.out||fd(TODAY),ret:+v.ret||0,retMemo:v.memo||"",vacated:true};
   var oldL=rows(uid).slice();if(oldL.length)old.ledger=oldL;S.dep=(S.dep||[]).concat([old]);saveDep();if(oldL.length){S.l[uid]=[];saveLedger(uid)}
   saveUnit(uid,{name:"",phone:"",deposit:0,rent:0,mgmt:0,payDay:0,moveIn:"",expiry:"",term:0,carry:0,limit:"",foreign:false,memo:"",
-    terminate:false,termExpiry:"",termBase:"",termMode:"",noticeDate:"",termRenewed:false,implied:false,prevExpiry:"",origExpiry:"",jeonip:"",fixDate:"",signDate:"",conStart:"",chg:[],rnPend:null,vacAt:old.out});
+    terminate:false,termExpiry:"",termBase:"",termMode:"",noticeDate:"",termRenewed:false,implied:false,prevExpiry:"",origExpiry:"",jeonip:"",fixDate:"",signDate:"",conStart:"",chg:[],rnPend:null,vacAt:old.out,movedOut:false,movedOutAt:""});
   S.vac=null;render();toast(u.ho+" 퇴실 처리했습니다. 공실로 바뀌었습니다.")}
 function prevHtmlOld(u){return (u.prevTenants||[]).length?'<details class="nx-h"><summary>나간 임차인 '+u.prevTenants.length+'명</summary>'+u.prevTenants.slice().reverse().map(function(o){return '<div>'+esc(o.out||"")+' 퇴실 · <b>'+esc(o.name||"")+'</b> '+esc(o.phone||"")+' · 보증금 '+won(o.deposit)+' · 월세 '+won(o.rent)+(+o.mgmt?' · 관리비 '+won(o.mgmt):'')+(o.moveIn?' · '+esc(o.moveIn)+'~'+esc(o.expiry||""):'')+'</div>'}).join("")+'</details>':''}
 function planTag(u){if(!u.newContract||!u.moveInPlan)return "";var d=pd(u.moveInPlan);if(!d)return "";var n=Math.round((d-TODAY)/864e5);
   return '<span class="tag new">입주예정 '+u.moveInPlan.slice(5).replace("-","/")+' '+(n>0?"D-"+n:n===0?"오늘":"입주 "+(-n)+"일 지남")+'</span>'}
 function abOff(u){if(!u.name)return '';var a=autoState(u),t=a.ok?"자동 청구 켜짐":a.t;return '<span class="ab-dot '+(a.ok?"on":"off")+'" title="'+esc(t)+'" aria-label="'+esc(t)+'"></span>'}
-function nmHtml(u){if(!u.name)return '<span class="tag etc">공실</span>';if(u.newContract)return '<span class="new-name" title="새 계약'+(u.newAt?' · '+esc(u.newAt):'')+'">'+esc(u.name)+'</span>';return u.terminate?'<span class="term-name" title="계약 해지 예정">'+esc(u.name)+'</span>':esc(u.name)}
+function nmHtml(u){if(!u.name)return '<span class="tag etc">공실</span>';if(u.movedOut)return '<span class="tag etc" title="이사 나감 · 보증금 미반환">공실</span> <span class="muted">'+esc(u.name)+'</span>';if(u.newContract)return '<span class="new-name" title="새 계약'+(u.newAt?' · '+esc(u.newAt):'')+'">'+esc(u.name)+'</span>';return u.terminate?'<span class="term-name" title="계약 해지 예정">'+esc(u.name)+'</span>':esc(u.name)}
 function termEndCalc(base,mode,notice){if(mode==="notice"&&notice){var n=addMonths(pd(notice),3);var b0=pd(base);return fd(b0&&b0<n?b0:n)}return base}
 function setTerminate(id,on){var u=S.u[id];if(!u)return;
   if(on){var t=termOf(u),base,patch={terminate:true},renewed;
@@ -828,7 +833,7 @@ function viewSum(){
   return h}
 
 /* ---------- 전체 현황 (Sheet1) ---------- */
-function totals(us){var t={dep:0,rent:0,mgmt:0,un:0,pre:0,occ:0,n:us.length,ia:0,na:0,naAmt:0};us.forEach(function(u){t.dep+=+u.deposit||0;t.rent+=+u.rent||0;t.mgmt+=+u.mgmt||0;if(noAuto(u)){t.na++;t.naAmt+=monthly(u)}else if(u.name)t.ia+=monthly(u);var x=unpaid(u);if(x>0)t.un+=x;else t.pre+=x;if(u.name)t.occ++});return t}
+function totals(us){var t={dep:0,rent:0,mgmt:0,un:0,pre:0,occ:0,n:us.length,ia:0,na:0,naAmt:0};us.forEach(function(u){t.dep+=+u.deposit||0;t.rent+=+u.rent||0;t.mgmt+=+u.mgmt||0;if(noAuto(u)){t.na++;t.naAmt+=monthly(u)}else if(u.name&&!u.movedOut)t.ia+=monthly(u);var x=unpaid(u);if(x>0)t.un+=x;else t.pre+=x;if(u.name&&!u.movedOut)t.occ++});return t}
 function unitRow(u){var ms=monthState(u),x=unpaid(u);
   return '<tr class="ur"><td class="l stick"><a class="holink" href="#u-'+u.id+'" title="'+esc(u.ho)+' 호실 화면으로">'+esc(u.ho)+'</a></td><td class="l">'+(abOff(u)?'<span class="nmwrap">'+nmHtml(u)+abOff(u)+'</span>':nmHtml(u))+(planTag(u)?'<br>'+planTag(u):'')+'</td><td class="l num">'+esc(fmtPhone(u.phone))+'</td>'+
   '<td class="num">'+wonZ(u.deposit)+'</td><td class="num'+(noAuto(u)?' noauto':'')+'" title="월세 '+won(u.rent)+(+u.mgmt?' + 관리비 '+won(u.mgmt):'')+(noAuto(u)?' · 자동 청구 안 함 – 직접 청구해야 합니다':'')+'">'+wonZ((+u.rent||0)+(+u.mgmt||0))+'</td><td class="c num">'+(u.payDay?u.payDay+"일":"")+'</td>'+
@@ -842,7 +847,7 @@ function unitCard(u){var ms=monthState(u),x=unpaid(u);
   '<div class="r2 num"><span>보증금 <b>'+won(u.deposit)+'</b></span><span>월세+관리비 <b'+(noAuto(u)?' class="noauto" title="자동 청구 안 함 – 직접 청구해야 합니다"':'')+'>'+won((+u.rent||0)+(+u.mgmt||0))+'</b></span>'+(u.payDay?'<span>차임일 <b>'+u.payDay+'일</b></span>':'')+'</div>'+(S.canWrite&&u.name?'<div class="r3q">'+qpayHtml(u)+'</div>':'')+(S.canWrite?'<input class="memo r3" data-f="unit:'+u.id+':memo" value="'+esc(u.memo)+'" placeholder="비고 입력" aria-label="'+esc(u.ho)+' 비고">':(u.memo?'<div class="r2">'+esc(u.memo)+'</div>':''))+'</div>'}
 function matchQ(u){if(!S.q)return true;var q=S.q.toLowerCase();return [u.ho,u.name,u.phone,fmtPhone(u.phone),String(u.phone||"").replace(/\D/g,""),u.memo,u.umemo,bname(u.bid)].join(" ").toLowerCase().indexOf(q)>=0}
 function eokMan(n){n=Math.round(+n||0);if(!n)return "0";var neg=n<0;n=Math.abs(n);var e=Math.floor(n/1e8),m=Math.round((n-e*1e8)/1e4);if(m>=10000){e++;m-=10000}var o=(e?e+"억"+(m?" ":""):"")+(m||!e?won(m)+"만":"");return (neg?"-":"")+o}
-function noAuto(u){return !!u.name&&monthly(u)>0&&!autoState(u).ok}
+function noAuto(u){return !!u.name&&!u.movedOut&&monthly(u)>0&&!autoState(u).ok}
 function viewHome(){
   var all=ulist(),t=totals(all),ex=expAlert(),
       due=all.filter(function(u){return monthState(u).k==="bad"}).length,interest=loanMonthly();
@@ -940,7 +945,7 @@ function viewUnit(id,ledger){var u=S.u[id];if(!u)return '<div class="card empty"
      '<label class="chk'+(u.autoBill!==false?' on-auto':'')+'"><input type="checkbox" data-auto="'+id+'"'+(u.autoBill!==false?" checked":"")+(S.canWrite?"":" disabled")+'><span><b>자동 청구</b><small>'+esc(autoState(u).t)+'</small></span></label>'+
    '</div>'+
    '</div>'+
-   (u.newContract?nextHtml(u):(vacHtml(u)?'<div class="nx nx-card">'+vacHtml(u)+'</div>':''))+
+   (u.newContract?nextHtml(u):'')+'<div class="nx nx-card">'+moHtml(u)+(u.newContract?'':vacHtml(u))+'</div>'+
    '<div class="memo-box"><label for="f-unit-'+id+'-umemo">비고</label><textarea class="inp memo-ta" id="f-unit-'+id+'-umemo" data-f="unit:'+id+':umemo" rows="'+Math.min(14,Math.max(3,String(u.umemo||"").split("\n").length+1))+'"'+ro+'>'+esc(u.umemo||"")+'</textarea></div>'+
    (e&&!u.terminate?'<p class="note">계약기간 '+termOf(u)+'개월(입주일~만기일) 기준으로 '+(isRenewed(u,e)?'묵시적갱신된 ':'')+'현재 만기를 계산합니다. 만기 3개월 전부터 만기 알림에 표시됩니다.'+(u.implied&&u.prevExpiry?' (만기 알림에서 갱신 체크: '+esc(u.prevExpiry)+' → '+esc(u.expiry)+')':'')+'</p>':'')+'</div>';
   var tDue=0,tPaid=0;rs.forEach(function(r){if(rowDue(r)>0)tDue+=rowDue(r);tPaid+=rowPaid(r)});
@@ -968,7 +973,7 @@ function viewUnit(id,ledger){var u=S.u[id];if(!u)return '<div class="card empty"
     h+='</tbody></table></div><p class="note">미납 = 월세 + 관리비 − 입금액 (엑셀과 같은 계산). 월세와 관리비 입금은 한 칸에 함께 적습니다. 청구일이 아직 오지 않은 줄은 <b>예정</b>으로 두고 미납에 넣지 않습니다. 한 청구에 여러 번 나눠 들어온 돈은 <b>+입금</b>으로 줄을 더해 날짜별로 적습니다. 파란 줄은 이번 달, 왼쪽 빨간 선은 기한이 지난 미납입니다.</p>';
   }
   return h+'</div>'}
-function autoState(u){if(u.autoBill===false)return {ok:false,t:"자동 청구 꺼짐"};if(!u.name)return {ok:false,t:"공실이라 자동 청구 안 함"};if(!monthly(u))return {ok:false,t:"월세·관리비가 0이라 자동 청구 안 함"};
+function autoState(u){if(u.movedOut)return {ok:false,t:"이사 나가서 자동 청구 안 함 (보증금 미반환)"};if(u.autoBill===false)return {ok:false,t:"자동 청구 꺼짐"};if(!u.name)return {ok:false,t:"공실이라 자동 청구 안 함"};if(!monthly(u))return {ok:false,t:"월세·관리비가 0이라 자동 청구 안 함"};
   var rs=rows(u.id),last="";rs.forEach(function(r){if(r.due&&r.due>last)last=r.due});if(!last){var f=firstDue(u);if(f)return {ok:true,t:"입주일 "+f+" 첫 청구가 곧 자동으로 들어갑니다 (선납)"};if(u.moveIn&&pd(u.moveIn)>TODAY)return {ok:true,t:"입주일 "+u.moveIn+" 당일에 첫 청구가 자동으로 들어갑니다 (선납)"};return {ok:false,t:"청구 내역이 없어 자동 청구 대기 (첫 줄은 직접 추가)"}}
   var gap=Math.round((TODAY-pd(last))/864e5);
   if(gap>92)return {ok:false,t:"마지막 청구("+last+") 후 "+gap+"일이 지나 자동 청구를 멈춤"};
@@ -1426,7 +1431,7 @@ function trUn(L,carry,es){var x=carry||0;(L||[]).forEach(function(r){var p=trPai
 function trAt(E,bid){var es=fd(E),ten=[],cov={},later=[];
   ulist(bid||undefined).forEach(function(u){if(u.name&&u.moveIn&&u.moveIn>es)later.push(u);if(!u.name||(u.moveIn&&u.moveIn>es))return;cov[u.id]=1;var dep=+u.deposit||0,inc=monthly(u);
     (u.chg||[]).slice().sort(function(a,b){return ((b.next||{}).start||b.at||"")<((a.next||{}).start||a.at||"")?-1:1}).forEach(function(c){var st=(c.next||{}).start||c.at||"";if(st>es&&c.prev){dep=+c.prev.deposit||0;inc=(+c.prev.rent||0)+(+c.prev.mgmt||0)}});
-    ten.push({dep:dep,inc:u.autoBill===false?0:inc,L:rows(u.id),carry:+u.carry||0})});
+    ten.push({dep:dep,inc:u.autoBill===false||(u.movedOut&&(!u.movedOutAt||u.movedOutAt<=es))?0:inc,L:rows(u.id),carry:+u.carry||0})});
   (S.dep||[]).forEach(function(o){if(bid&&o.bid!==bid)return;if((o.moveIn&&o.moveIn>es)||!o.out||o.out<=es)return;if(o.uid)cov[o.uid]=1;ten.push({dep:+o.deposit||0,inc:(+o.rent||0)+(+o.mgmt||0),L:o.ledger||[],carry:0})});
   /* 그때 살던 임차인 기록이 없는 호실(나간 임차인 기록은 3개월 뒤 지워짐)은 지금 임차인 조건으로 살고 있었다고 추정 */
   var est=0;later.forEach(function(u){if(cov[u.id])return;est++;ten.push({dep:+u.deposit||0,inc:u.autoBill===false?0:monthly(u),L:[],carry:0})});
@@ -1469,7 +1474,7 @@ function chgReport(){var r=trAnalyze(""),P=r.P,N=r.N,QP=r.QP,QN=r.QN,am=+r.A.ym.
 /* 추이: 자세한 보고와 해결 방안 (글로) */
 function trYm(ym){return ym.slice(2,4)+'년 '+(+ym.slice(5))+'월'}
 function trReport(bid){var r=trAnalyze(bid),P=r.P,N=r.N,ms=r.ms.filter(function(x){return !x.cur}),am=+r.A.ym.slice(5),bm=+r.B.ym.slice(5),W=function(v){return won(Math.round(v))+'원'},E=function(v){return eokMan(v)+'원'},pc=function(v){return (v*100).toFixed(2)+'%'};
-  var us=ulist(bid||undefined),occ=us.filter(function(u){return u.name}),vac=us.filter(function(u){return !u.name}),P2=[],F=[],fix=[];
+  var us=ulist(bid||undefined),occ=us.filter(function(u){return u.name}),vac=us.filter(function(u){return !u.name||u.movedOut}),P2=[],F=[],fix=[];
   var nets=ms.map(function(x){return +x.v.net||0}),avg=nets.reduce(function(s,v){return s+v},0)/(nets.length||1),neg=ms.filter(function(x){return x.v.net<0}),hiM=ms[nets.indexOf(Math.max.apply(null,nets))],loM=ms[nets.indexOf(Math.min.apply(null,nets))];
   /* 1. 순수익 */
   var ab=function(v){return trMan(Math.abs(v)).replace(/^\+/,'')},cj=function(l,d){return l+' '+ab(d)+(d>0?' 늘고':' 줄고')};
@@ -1816,6 +1821,9 @@ document.addEventListener("change",function(e){var t=e.target,a;
   if((a=t.getAttribute("data-hsim"))){var qs=a.split("|"),sb=S.hugSim[qs[0]];if(!sb)return;var ou=S.u[qs[1]]||{},so=sb.u[qs[1]]||{};if(qs[2]==="st")so.st=t.value;else so.dep=toNum(t.value);
     var same=(so.st==null||so.st===hugSt(ou))&&(so.dep==null||so.dep===(+ou.deposit||0))&&so.jeonip==null&&so.fixDate==null;if(same)delete sb.u[qs[1]];else sb.u[qs[1]]=so;t.blur();render();return}
   if((a=t.getAttribute("data-hugpre"))){saveBld(a,{hugPrelim:t.checked});if(!t.checked)S.hugView[a]="";t.blur();render();return}
+  if((a=t.getAttribute("data-mo"))){var mu=S.u[a]||{};saveUnit(a,{movedOut:t.checked,movedOutAt:t.checked?(mu.movedOutAt||fd(TODAY)):""});t.blur();render();toast(t.checked?(mu.ho+" 이사 나감으로 표시했습니다. 공실로 보이고 자동 청구가 멈춥니다."):(mu.ho+" 이사 나감 표시를 풀었습니다."));return}
+  if((a=t.getAttribute("data-moat"))){saveUnit(a,{movedOutAt:t.value});return}
+  if((a=t.getAttribute("data-mopw"))){saveUnit(a,{doorPw:t.value});toast("공실 비밀번호를 저장했습니다.");return}
   if((a=t.getAttribute("data-vac"))){if(S.vac)S.vac[a]=a==="ret"?toNum(t.value):t.value;if(a==="ret")t.value=won(S.vac.ret);return}
   if((a=t.getAttribute("data-huglate"))){saveBld(a,{hugLate:t.checked});t.blur();render();return}
   if((a=t.getAttribute("data-hugmulti"))){saveBld(a,{hugMulti:t.checked});t.blur();render();return}
@@ -1907,7 +1915,7 @@ document.addEventListener("click",function(e){
   else if(act==="next-apply"){var cu2=S.u[uid],nx2=cu2.next||{};if(!(nx2.name||nx2.deposit||nx2.rent)){toast("새 임차인 정보를 먼저 적어 주세요.");return}
     var old={name:cu2.name||"",phone:cu2.phone||"",deposit:+cu2.deposit||0,rent:+cu2.rent||0,mgmt:+cu2.mgmt||0,moveIn:cu2.moveIn||"",expiry:cu2.expiry||"",out:fd(TODAY)};
     var pa={name:nx2.name||"",phone:nx2.phone||"",deposit:+nx2.deposit||0,rent:+nx2.rent||0,mgmt:+nx2.mgmt||0,moveIn:cu2.moveInPlan||fd(TODAY),carry:0,limit:"",foreign:false,memo:nx2.memo||"",expiry:nx2.expiry||"",term:0,
-      terminate:false,termExpiry:"",termBase:"",termMode:"",noticeDate:"",termRenewed:false,implied:false,prevExpiry:"",origExpiry:"",jeonip:"",fixDate:"",newContract:(cu2.moveInPlan||"")>fd(TODAY),newAt:fd(TODAY),moveInPlan:"",next:{},
+      terminate:false,termExpiry:"",termBase:"",termMode:"",noticeDate:"",termRenewed:false,implied:false,prevExpiry:"",origExpiry:"",jeonip:"",fixDate:"",movedOut:false,movedOutAt:"",newContract:(cu2.moveInPlan||"")>fd(TODAY),newAt:fd(TODAY),moveInPlan:"",next:{},
       prevTenants:[]};
     var oldL=rows(uid).slice();if(old.name||old.deposit||oldL.length){old.uid=uid;old.bid=cu2.bid;old.ho=cu2.ho;if(oldL.length)old.ledger=oldL;S.dep=(S.dep||[]).concat([old]);saveDep()}
     if(oldL.length){S.l[uid]=[];saveLedger(uid)}

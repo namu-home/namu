@@ -702,7 +702,7 @@ function saveLedger(uid){var rs=S.l[uid].slice();save("ledgers/"+uid,function(){
 function saveBld(id,patch){Object.assign(S.b[id],patch);save("buildings/"+id,function(){return S.db.doc("buildings/"+id).update(patch)})}
 function saveMarket(bid){var m=JSON.parse(JSON.stringify(S.m[bid]));delete m.id;save("market/"+bid,function(){return S.db.doc("market/"+bid).set(m)})}
 function saveLoans(){var rs=S.loans.slice();save("meta/loans",function(){return S.db.doc("meta/loans").set({rows:rs})})}
-var tt;function toast(t){var e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(function(){e.hidden=true},2600)}
+var tt;function toast(t,ms){var e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(function(){e.hidden=true},ms||2600)}
 
 /* ---------- 화면 다시 그리기 (입력 중이면 미룸) ---------- */
 var pending=false;
@@ -753,7 +753,7 @@ function expList(){return ulist().filter(function(u){return u.name}).map(functio
 /* Home·전체 현황 만기 개수 = 갱신/해지 안 고른 만기 3개월 안 호실 + 계약 해지 원하는 호실 */
 function expAlert(){return expList().filter(function(x){return x.todo}).concat(ulist().filter(function(u){return u.terminate&&u.name}).map(function(u){return {u:u}}))}
 function renderTabs(R){var n=expList().filter(function(x){return x.todo}).length;
-  var T=[["sum","Home"],["home","전체 현황"],["b","건물"],["expiry","만기 알림",n],["market","매물장"],["loans","이자계산"],["costs","지출"],["trend","추이"],["report","보고"]].concat(S.isOwner?[["bank","통장"]]:[]);
+  var T=[["sum","Home"],["home","전체 현황"],["b","건물"],["expiry","만기 알림",n],["market","매물장"],["loans","이자계산"],["costs","지출"],["trend","추이"],["report","보고"]].concat(S.isOwner?[["bank","통장",(function(){try{return bankEv().length||""}catch(e){return ""}})()]]:[]);
   var on={bank:"bank",report:"report",trend:"trend",cost:"costs",sum:"sum",home:"home",b:"b",u:"b",exp:"expiry",m:"market",loans:"loans"}[R.v];
   $("#tabs").innerHTML=T.map(function(t){return '<button type="button" class="tab'+(on===t[0]?" on":"")+'" data-go="'+(t[0]==="b"?"b-"+(curBid(R)||firstBid()):t[0])+'">'+t[1]+(t[2]?'<span class="cnt">'+t[2]+'</span>':"")+'</button>'}).join("")}
 function firstBid(){var b=blist()[0];return b?b.id:""}
@@ -822,7 +822,6 @@ function viewSum(){
   blist().forEach(function(b){var v=hugValid(b);if(v&&v.days<=WARN_DAYS&&v.days>=-30)ev.push({b:b,d:v.end,t:v.lord?"감정평가 연장":"감정평가 만료",k:"warn"})});
   (S.loans||[]).forEach(function(l){var d=pd(l.due);if(!d||!l.bid||l.bid==="etc")return;var n=(d-TODAY)/864e5;var b=S.b[l.bid];if(b&&n>=0&&n<=WARN_DAYS)ev.push({b:b,d:d,t:"대출 만기",k:"warn",x:(l.bank||"")+" "+(l.label||"대출")+" 갚을 원금 "+won(loanCalc(l).bal)+"원",h:"#loans"})});
   (function(){var y=TODAY.getFullYear(),may=new Date(y,4,1);if(TODAY<may)return;blist().forEach(function(b){if(b.pubYear&&+b.pubYear<y)ev.push({b:b,d:may,t:"공시가격",k:"warn",x:y+"년 주택가격 새로 불러오기 ("+b.pubYear+"년 가격 사용 중)"})})})();
-  try{bankEv().forEach(function(o){ev.push(o)})}catch(e){}
   ev.sort(function(a,b){return a.d-b.d});
   var t3='<div class="card sum-card"><div class="card-h"><h3>다가오는 일정<span class="sub">3개월 안 · '+ev.length+'건</span></h3><a class="btn sm" href="#expiry">만기 알림 ›</a></div>'+
     (ev.length?ev.map(function(o){var n=Math.round((o.d-TODAY)/864e5);if(o.g)return '<a class="sl ev" href="'+o.h+'"><span class="ev-d num"><b>'+mdw(o.d)+'</b><em>'+(n>0?'D-'+n:n===0?'오늘':(-n)+'일 지남')+'</em></span><span class="sl-l"><span class="tag '+o.k+'">'+o.t+'</span> <b>'+esc(o.g)+'</b> '+esc(o.x||'')+'</span></a>';if(o.b)return '<a class="sl ev" href="'+(o.h||'#b-'+o.b.id)+'"><span class="ev-d num"><b>'+mdw(o.d)+'</b><em>'+(n>0?'D-'+n:n===0?'오늘':(-n)+'일 지남')+'</em></span><span class="sl-l"><span class="tag '+o.k+'">'+o.t+'</span> <b>'+esc(o.b.name)+'</b> '+esc(o.x||'허그 보증보험')+'</span></a>';return '<a class="sl ev" href="#u-'+o.u.id+'"><span class="ev-d num"><b>'+mdw(o.d)+'</b><em>'+(n?'D-'+n:'오늘')+'</em></span><span class="sl-l"><span class="tag '+o.k+'">'+o.t+'</span> <b>'+esc(bname(o.u.bid))+' '+esc(o.u.ho)+'</b> '+esc(o.u.name)+'</span></a>'}).join(""):'<p class="sum-none">3개월 안에 만기·퇴실·입주 일정이 없습니다.</p>')+'</div>';
@@ -1540,14 +1539,15 @@ function bankDate(ym){var y=+ym.slice(0,4),m=+ym.slice(5)-1,d=bankDay(),last=new
 function bankAccts(){var a=(S.bank||{}).accts;return a&&a.length?a:[{id:"a1",name:"통장 1"},{id:"a2",name:"통장 2"},{id:"a3",name:"통장 3"}]}
 function bankM(){var M=(S.bank||{}).m||{},o={};Object.keys(M).forEach(function(ym){var r=Object.assign({},M[ym]);r.b=Object.assign({},r.b||{});if(r.bal!=null&&r.bal!==""&&r.b.a1==null)r.b.a1=r.bal;delete r.bal;o[ym]=r});return o}
 function bankVal(r,sel){var b=(r&&r.b)||{};if(sel!=="all")return b[sel]!=null&&b[sel]!==""?+b[sel]:null;var s=0,any=false;bankAccts().forEach(function(a){if(b[a.id]!=null&&b[a.id]!==""){s+=+b[a.id];any=true}});return any?s:null}
-/* Home 다가오는 일정: 기준일 7일 전부터 이번 달 잔액을 다 적을 때까지, 지난달을 빠뜨렸으면 그것도 (관리자만) */
+/* 기준일이 지났는데 안 적은 달 (관리자만) → 통장 탭 숫자 + 앱 열 때 알림 한 번 */
 function bankEv(){if(!S.isOwner||!S.bank)return [];var AC=bankAccts(),M=bankM(),out=[],has=function(ym,id){var v=((M[ym]||{}).b||{})[id];return v!=null&&v!==""};
   var cur=ymOf(TODAY),pv=ymOf(new Date(TODAY.getFullYear(),TODAY.getMonth()-1,1)),dc=pd(bankDate(cur));
   var mp=AC.filter(function(a){return !has(pv,a.id)&&Object.keys(M).some(function(k){return k<pv&&has(k,a.id)})});
   if(mp.length)out.push({g:trYm(pv),d:pd(bankDate(pv)),t:"통장 잔액",k:"warn",h:"#bank",x:mp.map(function(a){return a.name}).join(", ")+" 잔액 입력"});
   var mc=AC.filter(function(a){return !has(cur,a.id)});
-  if(mc.length&&(dc-TODAY)/864e5<=7)out.push({g:trYm(cur),d:dc,t:"통장 잔액",k:"warn",h:"#bank",x:(mc.length===AC.length?"":mc.map(function(a){return a.name}).join(", ")+" ")+"잔액 입력"});
+  if(mc.length&&TODAY>=dc)out.push({g:trYm(cur),d:dc,t:"통장 잔액",k:"warn",h:"#bank",x:(mc.length===AC.length?"":mc.map(function(a){return a.name}).join(", ")+" ")+"잔액 입력"});
   return out}
+function bankNotify(){if(S.bankTold||!S.isOwner||!S.bank)return;if(!S.got||!S.got.b){setTimeout(bankNotify,1500);return}S.bankTold=1;var L=bankEv();if(!L.length)return;setTimeout(function(){toast("🏦 통장 잔액을 적을 때가 지났습니다: "+L.map(function(o){return o.g+" "+(o.x.replace(/ ?잔액 입력$/,"")||"모든 통장")}).join(" · ")+" → 통장 탭",8000)},1500)}
 function saveBank(){var b=S.bank||{};var o={day:b.day||"end",accts:bankAccts().map(function(a){return {id:a.id,name:a.name}}),m:bankM()};S.bank=o;save("private/bank",function(){return S.db.doc("private/bank").set(o)})}
 function bankCard(){if(!S.isOwner)return '';var AC=bankAccts(),M=bankM(),sel=S.bankSel&&(S.bankSel==="all"||AC.some(function(a){return a.id===S.bankSel}))?S.bankSel:"all",n=(S.trRange||12)===6?7:13,ms=[];
   for(var i=n-1;i>=0;i--){var d=new Date(TODAY.getFullYear(),TODAY.getMonth()-i,1),ym=ymOf(d),v=bankVal(M[ym],sel);ms.push({ym:ym,cur:!i,v:{bal:v||0},has:v!=null})}
@@ -2115,7 +2115,7 @@ Promise.all([window.claude&&window.claude.use?window.claude.use("db"):Promise.re
   S.db=db;
   setTimeout(function(){if(S.got.b&&S.got.u)return;var v=$("#view");if(!v||!/splash/.test(v.innerHTML))return;
     var bt2=document.getElementById("boot");if(bt2)bt2.remove();v.innerHTML='<div class="splash"><b>데이터가 아직 도착하지 않았습니다</b>저장소에는 연결됐지만 건물 '+(S.got.b?"✓":"…")+' · 호실 '+(S.got.u?"✓":"…")+' · 입금내역 '+(S.got.l?"✓":"…")+' 자료를 기다리는 중입니다. 인터넷 연결을 확인하고 다시 불러와 주세요.<div style="margin-top:12px"><button type="button" class="btn p" onclick="location.reload()">다시 불러오기</button></div></div>'},15000);
-  if(user&&user.isOwner){Promise.resolve(user.isOwner()).then(function(v){if(v){S.isOwner=true;db.doc("private/bank").onSnapshot(function(d){S.bank=d.exists?d.data():{};sched()},function(){})}}).catch(function(){})}
+  if(user&&user.isOwner){Promise.resolve(user.isOwner()).then(function(v){if(v){S.isOwner=true;db.doc("private/bank").onSnapshot(function(d){S.bank=d.exists?d.data():{};sched();setTimeout(bankNotify,2500)},function(){})}}).catch(function(){})}
   if(user&&user.can){Promise.resolve(user.can("data.write")).then(function(v){if(v===false){S.canWrite=false;sched()}}).catch(function(){})}
   listen("buildings","b",function(s){var o={};s.docs.forEach(function(d){o[d.id]=Object.assign({id:d.id},d.data())});S.b=o});
   listen("units","u",function(s){var o={};s.docs.forEach(function(d){o[d.id]=Object.assign({id:d.id},d.data())});S.u=o});

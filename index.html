@@ -1510,7 +1510,7 @@ function trReport(bid){var r=trAnalyze(bid),P=r.P,N=r.N,ms=r.ms.filter(function(
     '<div class="tr-rs tr-fix"><h4>✅ 해결 방안</h4><ol>'+fix.map(function(x){return '<li>'+x+'</li>'}).join("")+'</ol><p class="note">앱에 적힌 숫자로 만든 참고용 안내입니다. 대출·법적 절차는 은행이나 전문가와 확인하세요.</p></div></div>'}
 function trW(full){var vw=Math.min(window.innerWidth||1300,1300)-66,one=vw<720;return Math.round(Math.max(260,(full||one)?vw-32:(vw-14)/2-32))} /* 칸 너비에 맞춰 그려 글자·점이 찌그러지지 않게 */
 function trSh(v,key){if(key==="rate")return (v*100).toFixed(2)+"%";var a=Math.abs(v),s=v<0?"-":"";if(a>=1e9)return s+(Math.round(a/1e7)/10)+"억";if(a>=1e8)return s+(Math.round(a/1e6)/100)+"억";if(a>=1e4)return s+won(Math.round(a/1e4))+"만";return s+won(a)}
-function trChart(ms,key,o){var W=trW(o.full),H=W<420?190:220,pl=W<420?44:56,pr=16,pt=28,pb=28,vals=ms.map(function(x){return +x.v[key]||0}),n=vals.length;
+function trChart(ms,key,o){var W=trW(o.full),H=o.h?(W<420?o.h+20:o.h):W<420?190:220,pl=W<420?44:56,pr=16,pt=28,pb=28,vals=ms.map(function(x){return +x.v[key]||0}),n=vals.length;
   var lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals);if(o.bar||o.zero){lo=Math.min(0,lo);hi=Math.max(0,hi)}if(hi===lo){hi+=1;lo-=o.bar?0:1}
   var ms0=o.minSpan||Math.abs(hi)*.08;if(!(o.bar||o.zero)&&hi-lo<ms0){var mid=(hi+lo)/2;lo=mid-ms0/2;hi=mid+ms0/2}
   var pad=(hi-lo)*.15;if(!(o.bar||o.zero))lo-=pad;hi+=pad;
@@ -1551,7 +1551,7 @@ function bankCard(){if(!S.isOwner)return '';var AC=bankAccts(),M=bankM(),sel=S.b
     '<div class="chips bank-sel"><button type="button" class="chip'+(sel==="all"?' on':'')+'" data-act="bk-sel" data-i="all">합계</button>'+AC.map(function(a){return '<button type="button" class="chip'+(sel===a.id?' on':'')+'" data-act="bk-sel" data-i="'+a.id+'">'+esc(a.name)+'</button>'}).join("")+'</div>'+
     '<div class="tr-h"><span class="tr-t">'+esc(selName)+'</span>'+(last?'<b class="tr-n num">'+wn(last.v.bal)+'</b><small class="muted">'+trYm(last.ym)+' 기준</small>'+(prev?'<span class="tr-d num '+(last.v.bal-prev.v.bal>=0?'up':'dn')+'">'+(last.v.bal-prev.v.bal>=0?'▲ ':'▼ ')+wn(Math.abs(last.v.bal-prev.v.bal))+' ('+trYm(prev.ym)+'보다)</span>':''):'<small class="muted">아직 적은 잔액이 없습니다</small>')+'</div>'+
     (need?'<p class="pos" style="margin:4px 0">이번 달 기준일('+bankDate(curYm)+')이 지났습니다. '+miss.map(function(a){return esc(a.name)}).join(", ")+' 잔액을 적어 주세요.</p>':'');
-  if(got.length>=2){var cm=got.map(function(x){return {ym:x.ym,cur:x.ym===last.ym,v:{bal:x.v.bal}}});h+=trChart(cm,"bal",{fmt:wn,col:"var(--accent)",full:true,t:selName})}
+  if(got.length>=2){var cm=got.map(function(x){return {ym:x.ym,cur:x.ym===last.ym,v:{bal:x.v.bal}}});h+=trChart(cm,"bal",{fmt:wn,col:"var(--accent)",full:true,t:selName,h:140})}
   else h+='<p class="muted" style="margin:8px 0">두 달 이상 적으면 그래프가 나옵니다.</p>';
   h+='<div class="scroller"><table class="tbl edit bank-t"><thead><tr><th>달</th><th>기준일</th>'+AC.map(function(a){return '<th>'+esc(a.name)+'</th>'}).join("")+'<th>합계</th><th>'+esc(sel==="all"?"합계":selName)+'<br>지난달보다</th><th>메모</th></tr></thead><tbody>'+
     ms.slice().reverse().map(function(x,i,arr){var r=M[x.ym]||{},b=r.b||{},tot=bankVal(r,"all"),pv=arr.slice(i+1).filter(function(y){return y.has})[0],dd=x.has&&pv?x.v.bal-pv.v.bal:null;

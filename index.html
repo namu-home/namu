@@ -2016,7 +2016,7 @@ document.addEventListener("click",function(e){
   else if(act==="hug-sim-reset"){if(S.hugSim[bid])S.hugSim[bid].u={};render()}
   else if(act==="hug-view"){S.hugView[bid]=el.getAttribute("data-v");render()}
   else if(act==="tx-add"){var ty=TODAY.getFullYear();S.exp.tax=(S.exp.tax||[]).concat([{id:"tx"+Date.now().toString(36),kind:"jong",bid:"",year:ty,date:fd(TODAY),amount:0,inst:"",memo:""}]);saveExp();render()}
-  else if(act==="tx-inst2"){var t1=(S.exp.tax||[]).filter(function(r){return r.id===el.getAttribute("data-i")})[0];if(t1){var d2=pd(t1.date);S.exp.tax=S.exp.tax.concat([{id:"tx"+Date.now().toString(36),kind:t1.kind,bid:t1.bid||"",year:t1.year,date:d2?fd(addMonths(d2,6)):"",amount:0,inst:"2",memo:""}]);saveExp();render()}}
+  else if(act==="tx-inst2"){var t1=(S.exp.tax||[]).filter(function(r){return r.id===el.getAttribute("data-i")})[0];if(t1){var d2=pd(t1.date);S.exp.tax=S.exp.tax.concat([{id:"tx"+Date.now().toString(36),kind:t1.kind,bid:t1.bid||"",year:t1.year,date:t1.kind==="jong"?((+t1.year||(d2?d2.getFullYear():TODAY.getFullYear()))+1)+"-06-15":(d2?fd(addMonths(d2,6)):""),amount:0,inst:"2",memo:""}]); /* 종부세 분납 2차 기한: 다음 해 6월 15일 */saveExp();render()}}
   else if(act==="tx-del"){var tid=el.getAttribute("data-i");S.exp.tax=(S.exp.tax||[]).filter(function(r){return r.id!==tid});saveExp();render()}
   else if(act==="ex-add"){S.exp.rows=(S.exp.rows||[]).concat([{bid:bid,name:"",amount:0,cycle:"m",memo:""}]);saveExp();render()}
   else if(act==="ex-preset"){S.exp.rows=(S.exp.rows||[]).concat([["수도세","m"],["공동전기","m"],["인터넷·TV","m"],["재산세","y"]].map(function(x){return {bid:bid,name:x[0],amount:0,cycle:x[1],memo:""}}));saveExp();render()}

@@ -1570,7 +1570,7 @@ function expCard(id){var ro=S.canWrite?"":" readonly",rs=[];(S.exp.rows||[]).for
     '<p class="note">재산세처럼 1년에 한 번(또는 나눠서) 내는 돈은 1년 금액을 적고 주기를 <b>1년에 한 번</b>으로 고르면 한 달 금액으로 나눠 계산합니다. 매달 금액이 달라지는 수도세·전기는 평소 금액을 적어 두세요.</p></div>';
   return h}
 /* ---------- 세금 납부 기록 (종부세·재산세): 낸 달부터 다음 납부 전까지(최대 12개월) 금액 ÷ 12를 매달 지출에 ---------- */
-var TAXK=[["jong","종합부동산세"],["propB","재산세 7월분"],["propL","재산세 9월분"],["etc","기타 세금"]]; /* 주택(다가구 등): 주택분을 7월·9월 절반씩 / 상가 등: 7월 건축물분, 9월 토지분 */
+var TAXK=[["jong","종합부동산세"],["propB","재산세 7월분"],["propL","재산세 9월분"],["propT","재산세 토지분 (9월)"],["etc","기타 세금"]]; /* 주택(다가구 등): 주택분을 7월·9월 절반씩 / 상가 등: 7월 건축물분, 9월 토지분 */
 function taxName(k){var x=TAXK.filter(function(t){return t[0]===k})[0];return x?x[1]:"세금"}
 function taxRows(){return (S.exp.tax||[]).filter(function(r){return r&&r.id})}
 function mIdx(ds){var d=typeof ds==="string"?pd(ds):ds;return d?d.getFullYear()*12+d.getMonth():null}
@@ -1604,7 +1604,7 @@ function taxCard(){var ro=S.canWrite?"":" readonly",dis=S.canWrite?"":" disabled
   return '<div class="card" id="jong"><div class="card-h"><h3>세금 납부 기록<span class="sub">종부세 · 재산세 — 낸 달부터 다음 납부 전까지(최대 12개월) 금액 ÷ 12를 매달 지출에 넣습니다</span></h3>'+(S.canWrite?'<button type="button" class="btn sm p" data-act="tx-add">+ 납부 추가</button>':'')+'</div>'+
     (miss.length?'<p class="pos" style="margin:0 0 8px">⚠ 다음 납부 기록이 없어 지금 세금 0원으로 계산 중: '+miss.map(function(o){return esc(taxName(o.kind)+(o.bid?' '+bname(o.bid):''))+' ('+o.year+'년분 이후)'}).join(', ')+'</p>':'')+
     (rs.length?'<div class="scroller"><table class="tbl edit tx-t"><thead><tr><th>귀속 연도</th><th>세금</th><th>건물</th><th>납부</th><th>납부일</th><th>금액 (원)</th><th>한 달로 치면 · 반영 기간</th><th>메모</th><th></th></tr></thead><tbody>'+body+'</tbody></table></div>':'<div class="empty">아직 납부 기록이 없습니다. <b>+ 납부 추가</b>로 고지서 금액과 납부일을 적으세요.</div>')+
-    ysum+'<p class="note">같은 해 같은 세금을 나눠 낸 경우(분납) <b>분납 1차·2차</b>로 적으면 두 금액을 합쳐 <b>1차 납부한 달부터</b> 12개월에 나눠 넣습니다(1차 줄의 <b>+ 2차</b> 버튼). 다음 해 같은 세금을 내면 그달부터 새 금액으로 바뀌고, 이미 지난 달 순수익은 그대로입니다. 재산세를 건물마다 적으면 건물별 순수익에도 들어갑니다. 다가구 등 주택은 건물과 땅을 합친 <b>주택분 재산세</b>를 7월·9월에 반씩 내므로(20만 원 이하면 7월에 한 번), 고지서대로 <b>7월분·9월분</b>에 각각 적으세요. 상가가 섞인 건물은 상가 부분의 건축물분이 7월, 토지분이 9월에 나옵니다.</p></div>'}
+    ysum+'<p class="note">같은 해 같은 세금을 나눠 낸 경우(분납) <b>분납 1차·2차</b>로 적으면 두 금액을 합쳐 <b>1차 납부한 달부터</b> 12개월에 나눠 넣습니다(1차 줄의 <b>+ 2차</b> 버튼). 다음 해 같은 세금을 내면 그달부터 새 금액으로 바뀌고, 이미 지난 달 순수익은 그대로입니다. 재산세를 건물마다 적으면 건물별 순수익에도 들어갑니다. 다가구 등 주택은 건물과 땅을 합친 <b>주택분 재산세</b>를 7월·9월에 반씩 내므로(20만 원 이하면 7월에 한 번), 고지서대로 <b>7월분·9월분</b>에 각각 적으세요. 상가가 섞인 건물은 상가 부분의 건축물분이 7월, 토지분이 9월에 나옵니다. 땅만 있는 곳(예: 통복동 720-6)은 <b>재산세 토지분 (9월)</b>으로 적으세요.</p></div>'}
 /* ---------- 이자계산 ---------- */
 /* 입력 중인 줄이 다른 건물 묶음으로 바로 옮겨가지 않게, 묶음을 잠가 둠(S.lfz). 줄을 다 채우고 그 줄에서 나가면 옮겨짐 */
 /* 만기일(due): 남은 원금이 있으면 그날 한 번에 갚음 */

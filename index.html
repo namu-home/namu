@@ -1452,6 +1452,15 @@ function trendSnap(){if(!S.canWrite||!S.got.u||!S.got.l||!S.got.dep||!S.got.loan
   for(var i=1;i<=12;i++){var d=new Date(TODAY.getFullYear(),TODAY.getMonth()-i,1),ym=ymOf(d),Ed=new Date(d.getFullYear(),d.getMonth()+1,0);
     var v=m[ym]?Object.assign({},m[ym]):trAt(Ed);if(!m[ym])ch=true;var b=Object.assign({},v.b||{});bs.forEach(function(x){if(!b[x.id]){b[x.id]=trAt(Ed,x.id);ch=true}});v.b=b;m[ym]=v}
   if(ch){S.trend=m;save("meta/trend",function(){return S.db.doc("meta/trend").set({m:m,at:new Date().toISOString()})})}}
+/* 지출 다시 계산: 기록된 지난달들의 지출(ex)·순수익(net)만 지금 지출 기록(달마다 입력 금액·세금)으로 다시 — 나머지 칸은 그대로 (사용자 요청 2026-12-29) */
+function trRecalcEx(){if(!S.canWrite||!S.got.exp||!S.got.trend)return;var m=JSON.parse(JSON.stringify(S.trend||{})),cur=ymOf(TODAY),bs=blist(),ch=[],tot=0;
+  Object.keys(m).sort().forEach(function(ym){if(ym>=cur)return;var y=+ym.slice(0,4),mo=+ym.slice(5),E=new Date(y,mo,0),v=m[ym];
+    var ex=Math.round(expMonthly(null,E)+taxM(E)),d=ex-(+v.ex||0);if(Math.abs(d)>=1){v.ex=ex;v.net=(+v.inc||0)-(+v.int||0)-ex;ch.push({ym:ym,d:d});tot+=d}
+    if(v.b)bs.forEach(function(x){var o=v.b[x.id];if(!o)return;var e2=Math.round(expMonthly(x.id,E)+taxM(E,x.id));if(Math.abs(e2-(+o.ex||0))>=1){o.ex=e2;o.net=(+o.inc||0)-(+o.int||0)-e2;if(!ch.some(function(c){return c.ym===ym}))ch.push({ym:ym,d:0})}})});
+  if(!ch.length){toast("지난달 기록의 지출이 지금 지출 기록과 같습니다. 바꿀 것이 없습니다.",4000);return}
+  ch.sort(function(a,b){return a.ym<b.ym?-1:1});
+  if(!confirm("지난달 기록 "+ch.length+"달의 지출·순수익을 지금 지출 기록으로 다시 계산합니다.\n\n"+ch.map(function(c){return trYm(c.ym)+"  순수익 "+(c.d?(c.d>0?"−":"+")+won(Math.abs(c.d))+"원":"(건물별만 바뀜)")}).join("\n")+"\n\n보증금·대출·금리·미납·월세 수입은 그대로 둡니다. 바꿀까요?"))return;
+  S.trend=m;save("meta/trend",function(){return S.db.doc("meta/trend").set({m:m,at:new Date().toISOString()})});render();toast("🔄 "+ch.length+"달의 지출·순수익을 다시 계산했습니다.",5000)}
 /* 지난달 말과 그 전달 말을 비교해 무엇이 바뀌었는지 모음 (Home 이번 달 변화 · 추이 보고 공용) */
 function trMan(x){if(!x)return '0원';var a=Math.abs(x);return (x<0?'−':'+')+(a>=1e4?won(Math.round(a/1e4))+'만':won(a))+'원'}
 /* 미납은 말일끼리(그 전달 말 → 지난달 말), 순수익은 지난달 말 → 지금 */
@@ -1589,7 +1598,7 @@ function viewTrend(bid){var rg=S.trRange||12,ms=trMonths(bid,rg===6?7:13),wn=fun
     '<div class="tr-row"><span class="tr-t">평균 금리</span><b class="tr-n num">'+pc(L.rate)+'</b><small>지난달보다</small>'+dd(L.rate,P1.rate,pc,true)+'<small>'+(rg===6?'6개월 전보다':'1년 전보다')+'</small>'+dd(L.rate,F.rate,pc,true)+'</div></div>';
   h+='<div class="tr-grid">'+trCard(ms,"net","월 순수익",wn,{bar:true,col:"var(--teal)",full:true})+trCard(ms,"un","미납 합계",wn,{col:"var(--bad)",lowGood:true,bad:true,zero:true,full:true,endOnly:true})+trCard(ms,"dep","보증금 합계",ek,{col:"var(--accent)"})+sumC+'</div>';
   h+='<div style="height:16px"></div><div class="card tr-go"><div><b>📝 '+(bid?esc(bname(bid))+' ':'')+'달마다 보고</b><span class="muted"> · 순수익·미납이 왜 바뀌었는지와 해결 방안을 글로 정리했습니다</span></div><a class="btn sm p" href="#report'+(bid?'-'+bid:'')+'">보고 보기 ›</a></div>';
-  h+='<div style="height:16px"></div><div class="card"><div class="card-h"><h3>달마다 숫자</h3></div><div class="scroller"><table class="tbl"><thead><tr><th>달</th><th>보증금 합계</th><th>대출 잔액</th><th>평균 금리</th><th>미납 합계</th><th>월세+관리비</th><th>이자</th><th>'+(bid?'공과금':'공과금·종부세')+'</th><th>순수익</th></tr></thead><tbody>'+
+  h+='<div style="height:16px"></div><div class="card"><div class="card-h"><h3>달마다 숫자</h3>'+(S.canWrite?'<button type="button" class="btn sm" data-act="tr-reex" title="지출 탭에 나중에 넣은 수도세·공동전기 같은 금액을 지난달 기록에도 반영합니다">🔄 지출 다시 계산</button>':'')+'</div><div class="scroller"><table class="tbl"><thead><tr><th>달</th><th>보증금 합계</th><th>대출 잔액</th><th>평균 금리</th><th>미납 합계</th><th>월세+관리비</th><th>이자</th><th>'+(bid?'공과금':'공과금·종부세')+'</th><th>순수익</th></tr></thead><tbody>'+
     ms.slice().reverse().map(function(x){var v=x.v;return '<tr'+(x.cur?' class="cur"':'')+'><td>'+x.ym.replace("-","년 ")+'월'+(x.cur?' <small class="muted">(오늘)</small>':'')+(+v.est?' <small class="muted" title="그때 임차인 기록이 없어 지금 조건으로 추정한 호실 수">· 추정 '+v.est+'곳</small>':'')+'</td><td class="num">'+won(v.dep)+'</td><td class="num">'+won(v.loan)+'</td><td class="num">'+pc(v.rate)+'</td><td class="num'+(v.un>0?' pos':'')+'">'+won(v.un)+'</td><td class="num">'+won(v.inc)+'</td><td class="num">'+won(v.int)+'</td><td class="num">'+won(v.ex)+'</td><td class="num"><b class="'+(v.net<0?'pos':'')+'">'+won(v.net)+'</b></td></tr>'}).join("")+'</tbody></table></div>'+
     '<p class="note">계산 방법 — 보증금·월세+관리비: 그달 말일에 살고 있던 임차인 기준(재계약 기록과 나간 임차인 기록으로 그때 금액을 찾음, 자동 청구를 끈 호실의 월세+관리비는 Home 순수익처럼 뺌). 미납: 그달 말일까지 청구된 금액 − 그날까지 들어온 입금. 대출 잔액·금리·이자: 이자계산의 대출을 그달 말일 기준으로 계산(평균 금리는 잔액으로 가중 평균). 공과금·종부세는 지금 지출 탭 금액. 그달에 살던 임차인 기록이 없는 호실(나간 임차인 기록은 퇴실 3개월 뒤 지워짐)은 지금 임차인 조건으로 살고 있었다고 <b>추정</b>하고 표에 "추정 n곳"으로 표시합니다(그 호실의 예전 미납은 알 수 없어 빠짐). 지난달들은 달이 바뀐 뒤 앱을 처음 열 때 한 번 기록해 두고 그 뒤로는 바꾸지 않습니다. 그래서 나중에 호실 조건을 고치거나 입주·퇴실 처리를 해도 지난달 숫자는 그대로이고, 바뀐 내용은 이번 달부터 나타납니다(지난달 입금을 늦게 적어도 지난달 미납은 그대로).</p></div>';
   setTimeout(trendSnap,300);return h}
@@ -2018,6 +2027,7 @@ document.addEventListener("click",function(e){
     Object.keys(bm2).forEach(function(k){delete (bm2[k].b||{})[did];if(!Object.keys(bm2[k].b||{}).length&&!bm2[k].memo)delete bm2[k]});S.bank.m=bm2;S.bank.accts=A1.filter(function(x){return x.id!==did});if(S.bankSel===did)S.bankSel="all";saveBank();render()}
   else if(act==="bk-ed"){S.bankEd=!S.bankEd;render()}
   else if(act==="bk-sel"){S.bankSel=el.getAttribute("data-i");render()}
+  else if(act==="tr-reex"){trRecalcEx()}
   else if(act==="tr-rng"){S.trRange=+el.getAttribute("data-i")===6?6:12;render()}
   else if(act==="vac-open"){var vu=S.u[uid];if(vu){S.vac={id:uid,out:vu.terminate&&(vu.termExpiry||vu.expiry)&&(vu.termExpiry||vu.expiry)<=fd(TODAY)?(vu.termExpiry||vu.expiry):fd(TODAY),ret:+vu.deposit||0,memo:""};if(location.hash!=="#u-"+uid)location.hash="#u-"+uid;else render();setTimeout(function(){var bx=document.querySelector(".vac-box");if(bx)bx.scrollIntoView({block:"center"})},250)}}
   else if(act==="vac-cancel"){S.vac=null;render()}

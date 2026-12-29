@@ -443,6 +443,8 @@ input[type=date]::-webkit-datetime-edit{display:inline-flex;justify-content:cent
 .hug-t td small,.hug-t th small{font-size:11px;font-weight:400}.hug-std{width:56px;min-width:56px}.hug-sw{display:inline-flex;align-items:center;gap:2px}.hug-v{font-size:13px;padding:3px 10px}
 .hug-d{margin-top:10px}.hug-d summary{cursor:pointer;font-size:13px;padding:6px 2px}.chk.on-frn{border-color:var(--accent)}.hug-val{font-size:13px;border-radius:8px;padding:7px 10px;margin:0 0 10px}.hug-val span{color:var(--muted)}.hug-val.ok{background:var(--teal-soft);color:var(--teal-ink)}.hug-val.warn{background:var(--warn-soft);color:var(--warn)}.hug-val.bad{background:var(--bad-soft);color:var(--bad)}
 .hug-src{font-size:13px;margin:0 0 8px}.hug-src.exp{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:6px 10px}.hug-src span{color:var(--muted)}.hug-tg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.hug-pre{display:inline-flex;gap:4px;align-items:center;white-space:nowrap;font-size:12px;color:var(--muted);cursor:pointer;margin-left:6px}
+.tr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.tr-grid .tr-c:first-child{grid-column:1/-1}@media (max-width:760px){.tr-grid{grid-template-columns:1fr}}
+.tr-c{padding:14px 16px}.tr-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin-bottom:6px}.tr-t{font-weight:700;color:var(--muted);font-size:13px}.tr-n{font-size:22px}.tr-d{font-size:12px}.tr-d.up{color:var(--teal)}.tr-d.dn{color:var(--bad)}.tr-svg{width:100%;height:auto;display:block}
 .vac-a{margin-top:10px}.vac-box{margin-top:10px;padding:10px 12px;border:1px solid var(--term-bg);border-radius:10px;background:var(--surface)}
 .hug-sim{font-size:13px;background:var(--new-soft);border:1px solid var(--new-bg);border-radius:8px;padding:8px 10px;margin:0 0 10px;line-height:1.7}.tbl tr.hug-srow td{background:var(--new-soft)}.tbl tr.hug-lrow td{background:var(--surface2)}.cell.hd{width:118px}.sim-t{color:var(--new-bg);font-size:11px}.btn.t.on{background:var(--new-bg);color:var(--new-fg);border-color:var(--new-bg)}.sel.hs{min-width:84px;padding:3px 6px}.cell.hs{text-align:center;border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:3px 6px;width:130px}
 .hug-vac{font-size:12px;color:var(--warn);background:var(--warn-soft);border-radius:8px;padding:6px 10px;margin:0 0 10px}.tbl tr.hug-vrow td{background:var(--warn-soft)}.hug-m{margin-top:14px;border-top:1px solid var(--line2);padding-top:10px}.hug-m h4{margin:0 0 8px;font-size:14px;color:var(--accent-ink)}
@@ -641,7 +643,7 @@ function newAutoClear(){if(!S.canWrite)return;var td=fd(TODAY);Object.keys(S.u).
   if(e<td||(mv&&u.moveIn&&u.moveIn<=td))saveUnit(k,{newContract:false,newAt:""})})}
 /* 2026-11-09 요청: 현화리 304호 새 임차인에게 예전 임차인 관리비 8만이 남은 것 고침 (한 번만) */
 function fix304(){var u=S.u["b4-304"];if(S.canWrite&&u&&!u.fix304){var p={fix304:true};if(+u.mgmt===80000&&(u.newAt||"")>="2026-11-01")p.mgmt=0;saveUnit("b4-304",p)}}
-function moveNotesOnce(){rnAuto();fix304();newAutoClear();if(!S.canWrite)return;["b1-202","b1-301","b2-202","b6-301","b6-302","b6-303"].forEach(function(id){var u=S.u[id];if(!u)return;
+function moveNotesOnce(){rnAuto();fix304();newAutoClear();setTimeout(trendSnap,6000);setTimeout(trendSnap,25000);if(!S.canWrite)return;["b1-202","b1-301","b2-202","b6-301","b6-302","b6-303"].forEach(function(id){var u=S.u[id];if(!u)return;
   if(!u.notesMoved){moveNotes(id);return}
   /* 예전에 전체 현황 비고(memo)로 옮겨진 경우 → 호실 비고(umemo)로 나눔. 470-5 202호는 원래 memo가 '공실' */
   if(u.umemo==null){var m=String(u.memo||""),keep=id==="b2-202"&&m.indexOf("공실\n")===0?"공실":"";saveUnit(id,{memo:keep,umemo:keep?m.slice(keep.length+1):m})}})}
@@ -710,6 +712,7 @@ function route(){var h=(location.hash||"").replace(/^#/,"");var m;
   if(h==="expiry")return {v:"exp"};
   if(h==="loans")return {v:"loans"};
   if(h==="costs")return {v:"cost"};
+  if(h==="trend")return {v:"trend"};
   if(h==="home")return {v:"home"};
   return {v:"sum"}}
 function go(h){if(("#"+h)===location.hash){render(true)}else location.hash=h}
@@ -729,7 +732,7 @@ function stOn(){var sc=document.querySelector('.scroller[data-sk="home"]'),w=doc
 window.addEventListener("scroll",stOn,{passive:true});window.addEventListener("resize",function(){setTimeout(stHead,50)});
 function setHubH(){var hb=document.querySelector(".hub");if(hb)document.documentElement.style.setProperty("--hubh",hb.offsetHeight+"px");
   var br=document.querySelector(".bar.hbar");document.documentElement.style.setProperty("--barh",(br?br.offsetHeight+8:0)+"px")}
-window.addEventListener("resize",setHubH);setTimeout(setHubH,0);
+window.addEventListener("resize",setHubH);setTimeout(setHubH,0);var trRs;window.addEventListener("resize",function(){if(location.hash!=="#trend")return;clearTimeout(trRs);trRs=setTimeout(function(){render(true)},250)});
 
 /* ---------- 머리글 · 이동 막대 ---------- */
 function expList(){return ulist().filter(function(u){return u.name}).map(function(u){var e=nextExp(u),pe=(u.implied&&u.prevExpiry)?expFrom(u.prevExpiry,termOf(u)):null;
@@ -737,8 +740,8 @@ function expList(){return ulist().filter(function(u){return u.name}).map(functio
 /* Home·전체 현황 만기 개수 = 갱신/해지 안 고른 만기 3개월 안 호실 + 계약 해지 원하는 호실 */
 function expAlert(){return expList().filter(function(x){return x.todo}).concat(ulist().filter(function(u){return u.terminate&&u.name}).map(function(u){return {u:u}}))}
 function renderTabs(R){var n=expList().filter(function(x){return x.todo}).length;
-  var T=[["sum","Home"],["home","전체 현황"],["b","건물"],["expiry","만기 알림",n],["market","매물장"],["loans","이자계산"],["costs","지출"]];
-  var on={cost:"costs",sum:"sum",home:"home",b:"b",u:"b",exp:"expiry",m:"market",loans:"loans"}[R.v];
+  var T=[["sum","Home"],["home","전체 현황"],["b","건물"],["expiry","만기 알림",n],["market","매물장"],["loans","이자계산"],["costs","지출"],["trend","추이"]];
+  var on={trend:"trend",cost:"costs",sum:"sum",home:"home",b:"b",u:"b",exp:"expiry",m:"market",loans:"loans"}[R.v];
   $("#tabs").innerHTML=T.map(function(t){return '<button type="button" class="tab'+(on===t[0]?" on":"")+'" data-go="'+(t[0]==="b"?"b-"+(curBid(R)||firstBid()):t[0])+'">'+t[1]+(t[2]?'<span class="cnt">'+t[2]+'</span>':"")+'</button>'}).join("")}
 function firstBid(){var b=blist()[0];return b?b.id:""}
 function curBid(R){if(R.v==="b"||R.v==="m")return R.id;if(R.v==="u"&&S.u[R.id])return S.u[R.id].bid;return ""}
@@ -746,6 +749,7 @@ function renderJump(R){var bid=curBid(R)||"";var uid=R.v==="u"?R.id:"";
   var c=R.v==="sum"?'<b>Home</b>':'<a href="#home">전체 현황</a>';
   if(R.v==="exp")c+='<span class="sep">›</span><b>만기 알림</b>';
   if(R.v==="cost")c+='<span class="sep">›</span><b>지출</b>';
+  if(R.v==="trend")c+='<span class="sep">›</span><b>추이</b>';
   if(R.v==="loans")c+='<span class="sep">›</span><b>이자계산</b>';
   if(bid&&S.b[bid]){c+='<span class="sep">›</span>'+(R.v==="b"?'<b>'+esc(bname(bid))+'</b>':'<a href="#b-'+bid+'">'+esc(bname(bid))+'</a>')}
   if(R.v==="m")c+='<span class="sep">›</span><b>매물장</b>';
@@ -1406,6 +1410,50 @@ function loanPay(bid){return S.loans.filter(function(l){return !bid||l.bid===bid
 function expM(r){var a=+r.amount||0;return r.cycle==="y"?a/12:a}
 function expMonthly(bid){return (S.exp.rows||[]).filter(function(r){return !bid||r.bid===bid}).reduce(function(s,r){return s+expM(r)},0)}
 function jongRows(){var j=S.exp.jong||[];return [0,1,2].map(function(i){return Object.assign({label:"",amount:0,memo:""},j[i]||{})})}
+/* ---------- 추이: 달마다 보증금·대출 잔액·평균 금리·미납·순수익 (meta/trend 에 지난달들 기록) ---------- */
+function ymOf(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)}
+function trPaid(r,es){return (r.rDate&&r.rDate<=es||(!r.rDate&&r.due&&r.due<=es)?+r.rAmt||0:0)+(r.mDate&&r.mDate<=es||(!r.mDate&&r.due&&r.due<=es)?+r.mAmt||0:0)}
+function trAt(E){var es=fd(E),ten=[],cov={},later=[];
+  ulist().forEach(function(u){if(u.name&&u.moveIn&&u.moveIn>es)later.push(u);if(!u.name||(u.moveIn&&u.moveIn>es))return;cov[u.id]=1;var dep=+u.deposit||0,inc=monthly(u);
+    (u.chg||[]).slice().sort(function(a,b){return ((b.next||{}).start||b.at||"")<((a.next||{}).start||a.at||"")?-1:1}).forEach(function(c){var st=(c.next||{}).start||c.at||"";if(st>es&&c.prev){dep=+c.prev.deposit||0;inc=(+c.prev.rent||0)+(+c.prev.mgmt||0)}});
+    ten.push({dep:dep,inc:u.autoBill===false?0:inc,L:rows(u.id),carry:+u.carry||0})});
+  (S.dep||[]).forEach(function(o){if((o.moveIn&&o.moveIn>es)||!o.out||o.out<=es)return;if(o.uid)cov[o.uid]=1;ten.push({dep:+o.deposit||0,inc:(+o.rent||0)+(+o.mgmt||0),L:o.ledger||[],carry:0})});
+  /* 그때 살던 임차인 기록이 없는 호실(나간 임차인 기록은 3개월 뒤 지워짐)은 지금 임차인 조건으로 살고 있었다고 추정 */
+  var est=0;later.forEach(function(u){if(cov[u.id])return;est++;ten.push({dep:+u.deposit||0,inc:u.autoBill===false?0:monthly(u),L:[],carry:0})});
+  var R={dep:0,inc:0,un:0,loan:0,int:0,rate:0};
+  ten.forEach(function(t){R.dep+=t.dep;R.inc+=t.inc;var x=t.carry;(t.L||[]).forEach(function(r){var p=trPaid(r,es);if(r.sub)x-=p;else if(rowDue(r)>0&&r.due&&r.due<=es)x+=rowDue(r)-p;else x-=p});if(x>0)R.un+=x});
+  var T0=TODAY,rw=0;TODAY=E;try{S.loans.forEach(function(l){if(l.loanDate&&l.loanDate>es)return;var c=loanCalc(l);R.loan+=c.bal||0;R.int+=c.int||0;rw+=(c.bal||0)*(c.cur!=null?c.cur:rateAt(l,es))})}finally{TODAY=T0}
+  R.rate=R.loan?rw/R.loan:0;R.est=est;R.ex=expMonthly()+jongYear()/12;R.net=R.inc-R.int-R.ex;
+  Object.keys(R).forEach(function(k){R[k]=k==="rate"?Math.round(R[k]*1e6)/1e6:Math.round(R[k])});return R}
+function trMonths(){var out=[];for(var i=12;i>=0;i--){var d=new Date(TODAY.getFullYear(),TODAY.getMonth()-i,1),ym=ymOf(d),E=i?new Date(d.getFullYear(),d.getMonth()+1,0):TODAY,sv=(S.trend||{})[ym];
+  out.push({ym:ym,cur:!i,E:E,v:(sv&&i>3)?sv:trAt(E),saved:!!sv})}return out}
+/* 지난달까지 기록: 3개월 안은 새로 계산해 고치고, 그보다 오래된 달은 처음 기록한 값을 그대로 둠(나간 임차인 기록은 3개월 뒤 지워지므로) */
+function trendSnap(){if(!S.canWrite||!S.got.u||!S.got.l||!S.got.dep||!S.got.loans||!S.got.exp||!S.got.trend)return;var m=Object.assign({},S.trend||{}),ch=false;
+  for(var i=1;i<=12;i++){var d=new Date(TODAY.getFullYear(),TODAY.getMonth()-i,1),ym=ymOf(d);if(m[ym]&&i>3)continue;var v=trAt(new Date(d.getFullYear(),d.getMonth()+1,0));if(JSON.stringify(m[ym])!==JSON.stringify(v)){m[ym]=v;ch=true}}
+  if(ch){S.trend=m;save("meta/trend",function(){return S.db.doc("meta/trend").set({m:m,at:new Date().toISOString()})})}}
+function trW(full){var vw=Math.min(window.innerWidth||1300,1300)-66,one=vw<720;return Math.round(Math.max(260,(full||one)?vw-32:(vw-14)/2-32))} /* 칸 너비에 맞춰 그려 글자·점이 찌그러지지 않게 */
+function trChart(ms,key,o){var W=trW(o.full),H=W<420?170:190,pl=20,pr=20,pt=26,pb=26,vals=ms.map(function(x){return +x.v[key]||0}),n=vals.length;
+  var lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals);if(o.bar||o.zero){lo=Math.min(0,lo);hi=Math.max(0,hi)}if(hi===lo){hi+=1;lo-=o.bar?0:1}
+  var ms0=o.minSpan||Math.abs(hi)*.08;if(!(o.bar||o.zero)&&hi-lo<ms0){var mid=(hi+lo)/2;lo=mid-ms0/2;hi=mid+ms0/2} /* 작은 변화가 크게 보이지 않게 */
+  var pad=(hi-lo)*.12;if(!(o.bar||o.zero))lo-=pad;hi+=pad;
+  var X=function(i){return pl+(W-pl-pr)*(o.bar?(i+.5)/n:(n===1?.5:i/(n-1)))},Y=function(v){return pt+(H-pt-pb)*(1-(v-lo)/(hi-lo))},col=o.col||"var(--accent)",g="";
+  g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(lo<0&&hi>0?0:lo).toFixed(1)+'" y2="'+Y(lo<0&&hi>0?0:lo).toFixed(1)+'" stroke="var(--line)" stroke-width="1"/>';
+  if(o.bar){var bw=(W-pl-pr)/n*.62;vals.forEach(function(v,i){var y0=Y(0),y1=Y(v),c=v<0?"var(--bad)":col;g+='<rect x="'+(X(i)-bw/2).toFixed(1)+'" y="'+Math.min(y0,y1).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(1,Math.abs(y1-y0)).toFixed(1)+'" rx="3" fill="'+c+'" opacity="'+(ms[i].cur?1:.78)+'"><title>'+ms[i].ym+' · '+o.fmt(v)+'</title></rect>'})}
+  else{var pts=vals.map(function(v,i){return X(i).toFixed(1)+","+Y(v).toFixed(1)}).join(" ");g+='<polygon points="'+X(0).toFixed(1)+','+(H-pb)+' '+pts+' '+X(n-1).toFixed(1)+','+(H-pb)+'" fill="'+col+'" opacity=".10"/><polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+    vals.forEach(function(v,i){g+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="'+(ms[i].cur?4.5:3)+'" fill="'+(ms[i].cur?col:"var(--surface)")+'" stroke="'+col+'" stroke-width="2"><title>'+ms[i].ym+' · '+o.fmt(v)+'</title></circle>'})}
+  ms.forEach(function(x,i){if((n>8&&W<900||W<420)&&i%2&&!x.cur)return;g+='<text x="'+X(i).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-size="11" fill="var(--muted)">'+(+x.ym.slice(5))+'월</text>'});
+  var iv=vals.indexOf(hi===vals[0]?vals[0]:Math.max.apply(null,vals));
+  return '<svg class="tr-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(o.t)+'">'+g+'</svg>'}
+function trCard(ms,key,t,fmt,o){o=o||{};var a=+ms[ms.length-1].v[key]||0,b=+ms[ms.length-2].v[key]||0,d=a-b;if(Math.abs(d)<(o.eps||1))d=0;var up=o.lowGood?d<0:d>0;
+  return '<div class="card tr-c"><div class="tr-h"><span class="tr-t">'+t+'</span><b class="tr-n num'+(o.bad&&a>0?' pos':'')+'">'+fmt(a)+'</b><span class="tr-d num '+(!d?'muted':up?'up':'dn')+'">'+(!d?'지난달과 같음':(d>0?'▲ ':'▼ ')+fmt(Math.abs(d))+' (지난달 대비)')+'</span></div>'+trChart(ms,key,{fmt:fmt,col:o.col,bar:o.bar,zero:o.zero,t:t,full:o.full,minSpan:o.minSpan})+'</div>'}
+function viewTrend(){var ms=trMonths(),wn=function(v){return won(v)+'원'},ek=function(v){return eokMan(v)+'원'},pc=function(v){return (v*100).toFixed(2)+'%'};
+  var h='<section class="hero"><div class="hero-body"><p class="eyebrow">TREND · 추이</p><h1>추이</h1><p class="lead">최근 13개월 동안 <b>보증금 합계 · 대출 잔액 · 평균 금리 · 미납 합계 · 순수익</b>이 어떻게 바뀌었는지 그래프로 봅니다. 맨 오른쪽(진한 점)이 이번 달(오늘 기준)이고, 점에 마우스를 올리면 금액이 나옵니다.</p></div></section><div style="height:16px"></div>';
+  h+='<div class="tr-grid">'+trCard(ms,"net","월 순수익",wn,{bar:true,col:"var(--teal)",full:true})+trCard(ms,"un","미납 합계",wn,{col:"var(--bad)",lowGood:true,bad:true,zero:true})+trCard(ms,"dep","보증금 합계",ek,{col:"var(--accent)"})+trCard(ms,"loan","대출 잔액",ek,{col:"var(--warn)",lowGood:true})+trCard(ms,"rate","평균 금리",pc,{col:"var(--teal)",lowGood:true,minSpan:.01,eps:.00005})+'</div>';
+  h+='<div style="height:16px"></div><div class="card"><div class="card-h"><h3>달마다 숫자</h3></div><div class="scroller"><table class="tbl"><thead><tr><th>달</th><th>보증금 합계</th><th>대출 잔액</th><th>평균 금리</th><th>미납 합계</th><th>월세+관리비</th><th>이자</th><th>공과금·종부세</th><th>순수익</th></tr></thead><tbody>'+
+    ms.slice().reverse().map(function(x){var v=x.v;return '<tr'+(x.cur?' class="cur"':'')+'><td>'+x.ym.replace("-","년 ")+'월'+(x.cur?' <small class="muted">(오늘)</small>':'')+(+v.est?' <small class="muted" title="그때 임차인 기록이 없어 지금 조건으로 추정한 호실 수">· 추정 '+v.est+'곳</small>':'')+'</td><td class="num">'+won(v.dep)+'</td><td class="num">'+won(v.loan)+'</td><td class="num">'+pc(v.rate)+'</td><td class="num'+(v.un>0?' pos':'')+'">'+won(v.un)+'</td><td class="num">'+won(v.inc)+'</td><td class="num">'+won(v.int)+'</td><td class="num">'+won(v.ex)+'</td><td class="num"><b class="'+(v.net<0?'pos':'')+'">'+won(v.net)+'</b></td></tr>'}).join("")+'</tbody></table></div>'+
+    '<p class="note">계산 방법 — 보증금·월세+관리비: 그달 말일에 살고 있던 임차인 기준(재계약 기록과 나간 임차인 기록으로 그때 금액을 찾음, 자동 청구를 끈 호실의 월세+관리비는 Home 순수익처럼 뺌). 미납: 그달 말일까지 청구된 금액 − 그날까지 들어온 입금. 대출 잔액·금리·이자: 이자계산의 대출을 그달 말일 기준으로 계산(평균 금리는 잔액으로 가중 평균). 공과금·종부세는 지금 지출 탭 금액. 그달에 살던 임차인 기록이 없는 호실(나간 임차인 기록은 퇴실 3개월 뒤 지워짐)은 지금 임차인 조건으로 살고 있었다고 <b>추정</b>하고 표에 "추정 n곳"으로 표시합니다(그 호실의 예전 미납은 알 수 없어 빠짐). 지난달들은 앱을 열 때 자동으로 기록해 두어, 나간 임차인 기록이 지워져도 그대로 남습니다(최근 3개월은 입금을 고치면 다시 계산).</p></div>';
+  setTimeout(trendSnap,300);return h}
+
 function jongYear(){return jongRows().reduce(function(s,r){return s+(+r.amount||0)},0)}
 function saveExp(){var d={rows:(S.exp.rows||[]).slice(),jong:jongRows()};save("meta/expenses",function(){return S.db.doc("meta/expenses").set(d)})}
 var EX_NAMES=["수도세","공동전기","인터넷·TV","재산세","청소비","승강기 유지보수","소방 점검","화재보험","정화조","수선비"];
@@ -1640,6 +1688,7 @@ function render(nav){
   else if(R.v==="m")h+=viewMarket(R.id);
   else if(R.v==="loans")h+=viewLoans();
   else if(R.v==="cost")h+=viewCosts();
+  else if(R.v==="trend")h+=viewTrend();
   $("#view").innerHTML=h;setHubH();stHead();dateToText($("#view"));var bt=document.getElementById("boot");if(bt)bt.remove();
   document.querySelectorAll("[data-sk]").forEach(function(e){var k=e.getAttribute("data-sk");if(sc[k]!=null&&key===lastKey)e.scrollLeft=sc[k]});
   if((nav||!lastKey)&&key!==lastKey){if(R.ledger){var l=$("#ledger");if(l)setTimeout(function(){l.scrollIntoView({block:"start"});window.scrollBy(0,-120)},0)}else window.scrollTo(0,0)}
@@ -1892,6 +1941,7 @@ Promise.all([window.claude&&window.claude.use?window.claude.use("db"):Promise.re
     if(S.got.u&&!S.depCleared){S.depCleared=1;newAutoClear()}
     sched()},function(){});
   db.doc("meta/hug").onSnapshot(function(d){S.hug=d.exists?d.data():null;S.got.hug=1;sched()},function(){});
+  db.doc("meta/trend").onSnapshot(function(d){S.trend=d.exists?(d.data().m||{}):{};S.got.trend=1;sched()},function(){});
   db.doc("meta/expenses").onSnapshot(function(d){var x=d.exists?d.data():{};S.exp={rows:(x.rows||[]).slice(),jong:(x.jong||[]).slice()};S.got.exp=1;sched()},function(){});
 });
 })();

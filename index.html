@@ -443,6 +443,8 @@ input[type=date]::-webkit-datetime-edit{display:inline-flex;justify-content:cent
 .hug-t td small,.hug-t th small{font-size:11px;font-weight:400}.hug-std{width:56px;min-width:56px}.hug-sw{display:inline-flex;align-items:center;gap:2px}.hug-v{font-size:13px;padding:3px 10px}
 .hug-d{margin-top:10px}.hug-d summary{cursor:pointer;font-size:13px;padding:6px 2px}.chk.on-frn{border-color:var(--accent)}.hug-val{font-size:13px;border-radius:8px;padding:7px 10px;margin:0 0 10px}.hug-val span{color:var(--muted)}.hug-val.ok{background:var(--teal-soft);color:var(--teal-ink)}.hug-val.warn{background:var(--warn-soft);color:var(--warn)}.hug-val.bad{background:var(--bad-soft);color:var(--bad)}
 .hug-src{font-size:13px;margin:0 0 8px}.hug-src.exp{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:6px 10px}.hug-src span{color:var(--muted)}.hug-tg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.hug-pre{display:inline-flex;gap:4px;align-items:center;white-space:nowrap;font-size:12px;color:var(--muted);cursor:pointer;margin-left:6px}
+.sum-col{display:flex;flex-direction:column;gap:16px;min-width:0}.chg-sec{padding:4px 0 10px}.chg-sec+.chg-sec{border-top:1px solid var(--line);padding-top:12px}.chg-h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.chg-h .num{color:var(--muted);font-size:13px}.chg-n{font-size:12.5px;margin:4px 0}
+.chg-l{list-style:none;margin:6px 0 0;padding:0}.chg-l li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:13px;border-bottom:1px dashed var(--line)}.chg-l li:last-child{border-bottom:0}.chg-card .up{color:var(--teal)}.chg-card .dn{color:var(--bad)}
 .tr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.tr-grid .tr-c:first-child{grid-column:1/-1}@media (max-width:760px){.tr-grid{grid-template-columns:1fr}}
 .tr-c{padding:14px 16px}.tr-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin-bottom:6px}.tr-t{font-weight:700;color:var(--muted);font-size:13px}.tr-n{font-size:22px}.tr-d{font-size:12px}.tr-d.up{color:var(--teal)}.tr-d.dn{color:var(--bad)}.tr-svg{width:100%;height:auto;display:block}
 .vac-a{margin-top:10px}.vac-box{margin-top:10px;padding:10px 12px;border:1px solid var(--term-bg);border-radius:10px;background:var(--surface)}
@@ -713,6 +715,7 @@ function route(){var h=(location.hash||"").replace(/^#/,"");var m;
   if(h==="loans")return {v:"loans"};
   if(h==="costs")return {v:"cost"};
   if(h==="trend")return {v:"trend"};
+  if((m=/^trend-(.+)$/.exec(h)))return {v:"trend",id:m[1]};
   if(h==="home")return {v:"home"};
   return {v:"sum"}}
 function go(h){if(("#"+h)===location.hash){render(true)}else location.hash=h}
@@ -744,18 +747,18 @@ function renderTabs(R){var n=expList().filter(function(x){return x.todo}).length
   var on={trend:"trend",cost:"costs",sum:"sum",home:"home",b:"b",u:"b",exp:"expiry",m:"market",loans:"loans"}[R.v];
   $("#tabs").innerHTML=T.map(function(t){return '<button type="button" class="tab'+(on===t[0]?" on":"")+'" data-go="'+(t[0]==="b"?"b-"+(curBid(R)||firstBid()):t[0])+'">'+t[1]+(t[2]?'<span class="cnt">'+t[2]+'</span>':"")+'</button>'}).join("")}
 function firstBid(){var b=blist()[0];return b?b.id:""}
-function curBid(R){if(R.v==="b"||R.v==="m")return R.id;if(R.v==="u"&&S.u[R.id])return S.u[R.id].bid;return ""}
+function curBid(R){if(R.v==="b"||R.v==="m"||R.v==="trend")return R.id;if(R.v==="u"&&S.u[R.id])return S.u[R.id].bid;return ""}
 function renderJump(R){var bid=curBid(R)||"";var uid=R.v==="u"?R.id:"";
   var c=R.v==="sum"?'<b>Home</b>':'<a href="#home">전체 현황</a>';
   if(R.v==="exp")c+='<span class="sep">›</span><b>만기 알림</b>';
   if(R.v==="cost")c+='<span class="sep">›</span><b>지출</b>';
-  if(R.v==="trend")c+='<span class="sep">›</span><b>추이</b>';
+  if(R.v==="trend")c+='<span class="sep">›</span>'+(R.id?'<a href="#trend">추이</a>':'<b>추이</b>');
   if(R.v==="loans")c+='<span class="sep">›</span><b>이자계산</b>';
   if(bid&&S.b[bid]){c+='<span class="sep">›</span>'+(R.v==="b"?'<b>'+esc(bname(bid))+'</b>':'<a href="#b-'+bid+'">'+esc(bname(bid))+'</a>')}
   if(R.v==="m")c+='<span class="sep">›</span><b>매물장</b>';
   if(uid&&S.u[uid])c+='<span class="sep">›</span><b>'+esc(S.u[uid].ho)+'</b>';
   var bo='<option value="">건물 선택</option>'+blist().map(function(b){return '<option value="'+b.id+'"'+(b.id===bid?" selected":"")+'>'+esc(b.name)+'</option>'}).join("");
-  var us=bid?ulist(bid):[];
+  var us=bid&&R.v!=="trend"?ulist(bid):[];
   var uo='<option value="">호실 선택</option>'+us.map(function(u){return '<option value="'+u.id+'"'+(u.id===uid?" selected":"")+'>'+esc(u.ho)+(u.name?" "+esc(u.name):" (공실)")+'</option>'}).join("");
   $("#jump").innerHTML='<div class="crumb">'+c+'</div><div class="pick"><select class="sel" id="jb" aria-label="건물로 이동">'+bo+'</select>'+
     (us.length?'<select class="sel" id="ju" aria-label="호실로 이동">'+uo+'</select>':'')+
@@ -763,7 +766,7 @@ function renderJump(R){var bid=curBid(R)||"";var uid=R.v==="u"?R.id:"";
     (bid&&R.v!=="m"?'<a class="btn sm" href="#m-'+bid+'">매물장</a>':'')+'</div>';
 }
 document.addEventListener("change",function(e){
-  if(e.target.id==="jb"){go(e.target.value?"b-"+e.target.value:"home")}
+  if(e.target.id==="jb"){var RR=route();if(RR.v==="trend"){go(e.target.value?"trend-"+e.target.value:"trend");return}go(e.target.value?"b-"+e.target.value:"home")}
   else if(e.target.id==="ju"&&e.target.value){go("u-"+e.target.value)}
 });
 
@@ -810,7 +813,8 @@ function viewSum(){
   ev.sort(function(a,b){return a.d-b.d});
   var t3='<div class="card sum-card"><div class="card-h"><h3>다가오는 일정<span class="sub">3개월 안 · '+ev.length+'건</span></h3><a class="btn sm" href="#expiry">만기 알림 ›</a></div>'+
     (ev.length?ev.map(function(o){var n=Math.round((o.d-TODAY)/864e5);if(o.b)return '<a class="sl ev" href="'+(o.h||'#b-'+o.b.id)+'"><span class="ev-d num"><b>'+mdw(o.d)+'</b><em>'+(n>0?'D-'+n:n===0?'오늘':(-n)+'일 지남')+'</em></span><span class="sl-l"><span class="tag '+o.k+'">'+o.t+'</span> <b>'+esc(o.b.name)+'</b> '+esc(o.x||'허그 보증보험')+'</span></a>';return '<a class="sl ev" href="#u-'+o.u.id+'"><span class="ev-d num"><b>'+mdw(o.d)+'</b><em>'+(n?'D-'+n:'오늘')+'</em></span><span class="sl-l"><span class="tag '+o.k+'">'+o.t+'</span> <b>'+esc(bname(o.u.bid))+' '+esc(o.u.ho)+'</b> '+esc(o.u.name)+'</span></a>'}).join(""):'<p class="sum-none">3개월 안에 만기·퇴실·입주 일정이 없습니다.</p>')+'</div>';
-  h+='<div class="sum-grid">'+t2+t3+'</div>';
+  var t4="";try{t4=chgReport()}catch(e){t4=""}
+  h+='<div class="sum-grid"><div class="sum-col">'+t2+t4+'</div>'+t3+'</div>';
   /* 4. 건물 카드 */
   h+='<div class="card-h" style="margin-top:6px"><h3>건물</h3></div><div class="bc-grid">'+blist().map(function(b){var us=ulist(b.id),t=totals(us),net=t.ia-loanMonthly(b.id)-expMonthly(b.id),ph=S.ph[b.id];if(ph===undefined)loadPhoto(b.id);
     return '<a class="bc" href="#b-'+b.id+'"><span class="bc-ph">'+(ph&&ph.data?'<img src="'+ph.data+'" alt="">':'<img class="bc-thumb" src="./thumb.png" alt="">')+'</span><span class="bc-b"><b>'+esc(b.name)+'</b>'+
@@ -1413,24 +1417,47 @@ function jongRows(){var j=S.exp.jong||[];return [0,1,2].map(function(i){return O
 /* ---------- 추이: 달마다 보증금·대출 잔액·평균 금리·미납·순수익 (meta/trend 에 지난달들 기록) ---------- */
 function ymOf(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)}
 function trPaid(r,es){return (r.rDate&&r.rDate<=es||(!r.rDate&&r.due&&r.due<=es)?+r.rAmt||0:0)+(r.mDate&&r.mDate<=es||(!r.mDate&&r.due&&r.due<=es)?+r.mAmt||0:0)}
-function trAt(E){var es=fd(E),ten=[],cov={},later=[];
-  ulist().forEach(function(u){if(u.name&&u.moveIn&&u.moveIn>es)later.push(u);if(!u.name||(u.moveIn&&u.moveIn>es))return;cov[u.id]=1;var dep=+u.deposit||0,inc=monthly(u);
+function trUn(L,carry,es){var x=carry||0;(L||[]).forEach(function(r){var p=trPaid(r,es);if(r.sub)x-=p;else if(rowDue(r)>0&&r.due&&r.due<=es)x+=rowDue(r)-p;else x-=p});return x}
+function trAt(E,bid){var es=fd(E),ten=[],cov={},later=[];
+  ulist(bid||undefined).forEach(function(u){if(u.name&&u.moveIn&&u.moveIn>es)later.push(u);if(!u.name||(u.moveIn&&u.moveIn>es))return;cov[u.id]=1;var dep=+u.deposit||0,inc=monthly(u);
     (u.chg||[]).slice().sort(function(a,b){return ((b.next||{}).start||b.at||"")<((a.next||{}).start||a.at||"")?-1:1}).forEach(function(c){var st=(c.next||{}).start||c.at||"";if(st>es&&c.prev){dep=+c.prev.deposit||0;inc=(+c.prev.rent||0)+(+c.prev.mgmt||0)}});
     ten.push({dep:dep,inc:u.autoBill===false?0:inc,L:rows(u.id),carry:+u.carry||0})});
-  (S.dep||[]).forEach(function(o){if((o.moveIn&&o.moveIn>es)||!o.out||o.out<=es)return;if(o.uid)cov[o.uid]=1;ten.push({dep:+o.deposit||0,inc:(+o.rent||0)+(+o.mgmt||0),L:o.ledger||[],carry:0})});
+  (S.dep||[]).forEach(function(o){if(bid&&o.bid!==bid)return;if((o.moveIn&&o.moveIn>es)||!o.out||o.out<=es)return;if(o.uid)cov[o.uid]=1;ten.push({dep:+o.deposit||0,inc:(+o.rent||0)+(+o.mgmt||0),L:o.ledger||[],carry:0})});
   /* 그때 살던 임차인 기록이 없는 호실(나간 임차인 기록은 3개월 뒤 지워짐)은 지금 임차인 조건으로 살고 있었다고 추정 */
   var est=0;later.forEach(function(u){if(cov[u.id])return;est++;ten.push({dep:+u.deposit||0,inc:u.autoBill===false?0:monthly(u),L:[],carry:0})});
   var R={dep:0,inc:0,un:0,loan:0,int:0,rate:0};
-  ten.forEach(function(t){R.dep+=t.dep;R.inc+=t.inc;var x=t.carry;(t.L||[]).forEach(function(r){var p=trPaid(r,es);if(r.sub)x-=p;else if(rowDue(r)>0&&r.due&&r.due<=es)x+=rowDue(r)-p;else x-=p});if(x>0)R.un+=x});
-  var T0=TODAY,rw=0;TODAY=E;try{S.loans.forEach(function(l){if(l.loanDate&&l.loanDate>es)return;var c=loanCalc(l);R.loan+=c.bal||0;R.int+=c.int||0;rw+=(c.bal||0)*(c.cur!=null?c.cur:rateAt(l,es))})}finally{TODAY=T0}
-  R.rate=R.loan?rw/R.loan:0;R.est=est;R.ex=expMonthly()+jongYear()/12;R.net=R.inc-R.int-R.ex;
+  ten.forEach(function(t){R.dep+=t.dep;R.inc+=t.inc;var x=trUn(t.L,t.carry,es);if(x>0)R.un+=x});
+  var T0=TODAY,rw=0;TODAY=E;try{S.loans.forEach(function(l){if(bid&&l.bid!==bid)return;if(l.loanDate&&l.loanDate>es)return;var c=loanCalc(l);R.loan+=c.bal||0;R.int+=c.int||0;rw+=(c.bal||0)*(c.cur!=null?c.cur:rateAt(l,es))})}finally{TODAY=T0}
+  R.rate=R.loan?rw/R.loan:0;R.est=est;R.ex=bid?expMonthly(bid):expMonthly()+jongYear()/12;R.net=R.inc-R.int-R.ex;
   Object.keys(R).forEach(function(k){R[k]=k==="rate"?Math.round(R[k]*1e6)/1e6:Math.round(R[k])});return R}
-function trMonths(){var out=[];for(var i=12;i>=0;i--){var d=new Date(TODAY.getFullYear(),TODAY.getMonth()-i,1),ym=ymOf(d),E=i?new Date(d.getFullYear(),d.getMonth()+1,0):TODAY,sv=(S.trend||{})[ym];
-  out.push({ym:ym,cur:!i,E:E,v:(sv&&i)?sv:trAt(E),saved:!!sv})}return out}
-/* 지난달까지 기록: 한 번 기록한 달은 그대로 둠 — 나중에 호실 조건을 바꾸거나 입주·퇴실 처리를 해도 지난달 숫자는 변하지 않고 이번 달부터 반영 */
-function trendSnap(){if(!S.canWrite||!S.got.u||!S.got.l||!S.got.dep||!S.got.loans||!S.got.exp||!S.got.trend)return;var m=Object.assign({},S.trend||{}),ch=false;
-  for(var i=1;i<=12;i++){var d=new Date(TODAY.getFullYear(),TODAY.getMonth()-i,1),ym=ymOf(d);if(m[ym])continue;var v=trAt(new Date(d.getFullYear(),d.getMonth()+1,0));if(JSON.stringify(m[ym])!==JSON.stringify(v)){m[ym]=v;ch=true}}
+function trSaved(ym,bid){var t=(S.trend||{})[ym];if(!t)return null;return bid?((t.b||{})[bid]||null):t}
+function trMonths(bid){var out=[];for(var i=12;i>=0;i--){var d=new Date(TODAY.getFullYear(),TODAY.getMonth()-i,1),ym=ymOf(d),E=i?new Date(d.getFullYear(),d.getMonth()+1,0):TODAY,sv=i?trSaved(ym,bid):null;
+  out.push({ym:ym,cur:!i,E:E,v:sv||trAt(E,bid),saved:!!sv})}return out}
+/* 지난달까지 기록(전체 + 건물별 b): 한 번 기록한 달은 그대로 둠 — 나중에 호실 조건을 바꾸거나 입주·퇴실 처리를 해도 지난달 숫자는 변하지 않고 이번 달부터 반영 */
+function trendSnap(){if(!S.canWrite||!S.got.u||!S.got.l||!S.got.dep||!S.got.loans||!S.got.exp||!S.got.trend)return;var m=Object.assign({},S.trend||{}),ch=false,bs=blist();
+  for(var i=1;i<=12;i++){var d=new Date(TODAY.getFullYear(),TODAY.getMonth()-i,1),ym=ymOf(d),Ed=new Date(d.getFullYear(),d.getMonth()+1,0);
+    var v=m[ym]?Object.assign({},m[ym]):trAt(Ed);if(!m[ym])ch=true;var b=Object.assign({},v.b||{});bs.forEach(function(x){if(!b[x.id]){b[x.id]=trAt(Ed,x.id);ch=true}});v.b=b;m[ym]=v}
   if(ch){S.trend=m;save("meta/trend",function(){return S.db.doc("meta/trend").set({m:m,at:new Date().toISOString()})})}}
+/* Home: 이번 달 변화 보고 — 지난달 말 기록과 지금을 비교해 미납·순수익이 어디서 바뀌었는지 */
+function chgReport(){var ms=trMonths(),pv=ms[ms.length-2],nw=ms[ms.length-1],P=pv.v,N=nw.v,pes=fd(pv.E),ym=nw.ym,man=function(x){if(!x)return '0원';var a=Math.abs(x);return (x<0?'−':'+')+(a>=1e4?won(Math.round(a/1e4))+'만':won(a))+'원'};
+  var sg=function(x,lowGood){return !x?'<span class="muted">변화 없음</span>':'<b class="'+((lowGood?x<0:x>0)?'up':'dn')+'">'+man(x)+'</b>'};
+  /* 미납: 호실별로 지난달 말 미납과 지금 미납 비교 */
+  var uc=[];ulist().forEach(function(u){var a=Math.max(0,trUn(rows(u.id),+u.carry||0,pes)),b=Math.max(0,u.name?unpaid(u):0);if(a!==b)uc.push({t:bname(u.bid)+' '+u.ho,d:b-a,w:a&&!b?'다 받음':!a?'새 미납':b>a?'늘어남':'줄어듦'})});
+  (S.dep||[]).forEach(function(o){if(!o.out||o.out<=pes)return;var a=Math.max(0,trUn(o.ledger||[],0,pes));if(a)uc.push({t:bname(o.bid)+' '+(o.ho||""),d:-a,w:'퇴실'})});
+  uc.sort(function(a,b){return Math.abs(b.d)-Math.abs(a.d)});
+  /* 순수익: 건물별 월세+관리비·이자·지출 변화 + 이번 달 입주·퇴실·재계약 */
+  var ev={};var add=function(bid,s){(ev[bid]=ev[bid]||[]).push(s)};
+  ulist().forEach(function(u){if(u.name&&u.moveIn&&u.moveIn.slice(0,7)===ym)add(u.bid,u.ho+' 입주');(u.chg||[]).forEach(function(c){var st=(c.next||{}).start||c.at||"";if(st.slice(0,7)===ym)add(u.bid,u.ho+' 재계약')})});
+  (S.dep||[]).forEach(function(o){if(o.out&&o.out>pes)add(o.bid,(o.ho||"")+' 퇴실')});
+  var bl=[];blist().forEach(function(b){var pb=(pv.saved?trSaved(pv.ym,b.id):null)||trAt(pv.E,b.id),nb=trAt(nw.E,b.id),di=nb.inc-pb.inc,dt=nb.int-pb.int,de=nb.ex-pb.ex;if(di||Math.abs(dt)>=1000||de||(ev[b.id]||[]).length)bl.push({n:b.name,d:nb.net-pb.net,di:di,dt:dt,de:de,e:ev[b.id]||[]})});
+  bl.sort(function(a,b){return Math.abs(b.d)-Math.abs(a.d)});
+  var li=function(t,d,w,lowGood){return '<li><span>'+esc(t)+(w?' <small class="muted">'+esc(w)+'</small>':'')+'</span>'+sg(d,lowGood)+'</li>'};
+  var h='<div class="card sum-card chg-card"><div class="card-h"><h3>이번 달 변화<span class="sub">'+(+pv.ym.slice(5))+'월 말과 비교</span></h3><a class="btn sm" href="#trend">추이 ›</a></div>';
+  h+='<div class="chg-sec"><div class="chg-h"><b>미납 합계</b> <span class="num">'+won(P.un)+' → '+won(N.un)+'</span> '+sg(N.un-P.un,true)+'</div>'+(uc.length?'<ul class="chg-l">'+uc.slice(0,5).map(function(x){return li(x.t,x.d,x.w,true)}).join("")+(uc.length>5?'<li class="muted">외 '+(uc.length-5)+'곳</li>':'')+'</ul>':'<p class="muted chg-n">호실별 미납 변화 없음</p>')+'</div>';
+  h+='<div class="chg-sec"><div class="chg-h"><b>월 순수익</b> <span class="num">'+won(P.net)+' → '+won(N.net)+'</span> '+sg(N.net-P.net)+'</div>'+
+    '<p class="chg-n muted">월세+관리비 '+man(N.inc-P.inc)+' · 이자 '+man(-(N.int-P.int))+' · 지출 '+man(-(N.ex-P.ex))+' <small>(순수익에 미친 영향)</small></p>'+
+    (bl.length?'<ul class="chg-l">'+bl.slice(0,5).map(function(x){var w=[];if(x.e.length)w.push(x.e.join(", "));if(x.di)w.push('월세+관리비 '+man(x.di));if(Math.abs(x.dt)>=1000)w.push('이자 '+man(-x.dt));if(x.de)w.push('지출 '+man(-x.de));return li(x.n,x.d,w.join(" · "))}).join("")+'</ul>':'')+'</div></div>';
+  return h}
 function trW(full){var vw=Math.min(window.innerWidth||1300,1300)-66,one=vw<720;return Math.round(Math.max(260,(full||one)?vw-32:(vw-14)/2-32))} /* 칸 너비에 맞춰 그려 글자·점이 찌그러지지 않게 */
 function trChart(ms,key,o){var W=trW(o.full),H=W<420?170:190,pl=20,pr=20,pt=26,pb=26,vals=ms.map(function(x){return +x.v[key]||0}),n=vals.length;
   var lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals);if(o.bar||o.zero){lo=Math.min(0,lo);hi=Math.max(0,hi)}if(hi===lo){hi+=1;lo-=o.bar?0:1}
@@ -1446,10 +1473,11 @@ function trChart(ms,key,o){var W=trW(o.full),H=W<420?170:190,pl=20,pr=20,pt=26,p
   return '<svg class="tr-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(o.t)+'">'+g+'</svg>'}
 function trCard(ms,key,t,fmt,o){o=o||{};var a=+ms[ms.length-1].v[key]||0,b=+ms[ms.length-2].v[key]||0,d=a-b;if(Math.abs(d)<(o.eps||1))d=0;var up=o.lowGood?d<0:d>0;
   return '<div class="card tr-c"><div class="tr-h"><span class="tr-t">'+t+'</span><b class="tr-n num'+(o.bad&&a>0?' pos':'')+'">'+fmt(a)+'</b><span class="tr-d num '+(!d?'muted':up?'up':'dn')+'">'+(!d?'지난달과 같음':(d>0?'▲ ':'▼ ')+fmt(Math.abs(d))+' (지난달 대비)')+'</span></div>'+trChart(ms,key,{fmt:fmt,col:o.col,bar:o.bar,zero:o.zero,t:t,full:o.full,minSpan:o.minSpan})+'</div>'}
-function viewTrend(){var ms=trMonths(),wn=function(v){return won(v)+'원'},ek=function(v){return eokMan(v)+'원'},pc=function(v){return (v*100).toFixed(2)+'%'};
-  var h='<section class="hero"><div class="hero-body"><p class="eyebrow">TREND · 추이</p><h1>추이</h1><p class="lead">최근 13개월 동안 <b>보증금 합계 · 대출 잔액 · 평균 금리 · 미납 합계 · 순수익</b>이 어떻게 바뀌었는지 그래프로 봅니다. 맨 오른쪽(진한 점)이 이번 달(오늘 기준)이고, 점에 마우스를 올리면 금액이 나옵니다.</p></div></section><div style="height:16px"></div>';
+function viewTrend(bid){var ms=trMonths(bid),wn=function(v){return won(v)+'원'},ek=function(v){return eokMan(v)+'원'},pc=function(v){return (v*100).toFixed(2)+'%'};
+  var h='<section class="hero"><div class="hero-body"><p class="eyebrow">TREND · 추이</p><h1>'+(bid?esc(bname(bid))+' 추이':'추이')+'</h1><p class="lead">최근 13개월 동안 <b>보증금 합계 · 대출 잔액 · 평균 금리 · 미납 합계 · 순수익</b>이 어떻게 바뀌었는지 그래프로 봅니다. 맨 오른쪽(진한 점)이 이번 달(오늘 기준)이고, 점에 마우스를 올리면 금액이 나옵니다. 아래 건물을 누르거나 오른쪽 위 <b>건물 선택</b>에서 고르면 그 건물만 볼 수 있습니다.</p></div></section>'+
+    '<div class="bar"><div class="chips"><button type="button" class="chip'+(bid?'':' on')+'" data-go="trend">전체</button>'+blist().map(function(b){return '<button type="button" class="chip'+(bid===b.id?' on':'')+'" data-go="'+(bid===b.id?'trend':'trend-'+b.id)+'">'+esc(b.name)+'</button>'}).join("")+'</div></div><div style="height:12px"></div>';
   h+='<div class="tr-grid">'+trCard(ms,"net","월 순수익",wn,{bar:true,col:"var(--teal)",full:true})+trCard(ms,"un","미납 합계",wn,{col:"var(--bad)",lowGood:true,bad:true,zero:true})+trCard(ms,"dep","보증금 합계",ek,{col:"var(--accent)"})+trCard(ms,"loan","대출 잔액",ek,{col:"var(--warn)",lowGood:true})+trCard(ms,"rate","평균 금리",pc,{col:"var(--teal)",lowGood:true,minSpan:.01,eps:.00005})+'</div>';
-  h+='<div style="height:16px"></div><div class="card"><div class="card-h"><h3>달마다 숫자</h3></div><div class="scroller"><table class="tbl"><thead><tr><th>달</th><th>보증금 합계</th><th>대출 잔액</th><th>평균 금리</th><th>미납 합계</th><th>월세+관리비</th><th>이자</th><th>공과금·종부세</th><th>순수익</th></tr></thead><tbody>'+
+  h+='<div style="height:16px"></div><div class="card"><div class="card-h"><h3>달마다 숫자</h3></div><div class="scroller"><table class="tbl"><thead><tr><th>달</th><th>보증금 합계</th><th>대출 잔액</th><th>평균 금리</th><th>미납 합계</th><th>월세+관리비</th><th>이자</th><th>'+(bid?'공과금':'공과금·종부세')+'</th><th>순수익</th></tr></thead><tbody>'+
     ms.slice().reverse().map(function(x){var v=x.v;return '<tr'+(x.cur?' class="cur"':'')+'><td>'+x.ym.replace("-","년 ")+'월'+(x.cur?' <small class="muted">(오늘)</small>':'')+(+v.est?' <small class="muted" title="그때 임차인 기록이 없어 지금 조건으로 추정한 호실 수">· 추정 '+v.est+'곳</small>':'')+'</td><td class="num">'+won(v.dep)+'</td><td class="num">'+won(v.loan)+'</td><td class="num">'+pc(v.rate)+'</td><td class="num'+(v.un>0?' pos':'')+'">'+won(v.un)+'</td><td class="num">'+won(v.inc)+'</td><td class="num">'+won(v.int)+'</td><td class="num">'+won(v.ex)+'</td><td class="num"><b class="'+(v.net<0?'pos':'')+'">'+won(v.net)+'</b></td></tr>'}).join("")+'</tbody></table></div>'+
     '<p class="note">계산 방법 — 보증금·월세+관리비: 그달 말일에 살고 있던 임차인 기준(재계약 기록과 나간 임차인 기록으로 그때 금액을 찾음, 자동 청구를 끈 호실의 월세+관리비는 Home 순수익처럼 뺌). 미납: 그달 말일까지 청구된 금액 − 그날까지 들어온 입금. 대출 잔액·금리·이자: 이자계산의 대출을 그달 말일 기준으로 계산(평균 금리는 잔액으로 가중 평균). 공과금·종부세는 지금 지출 탭 금액. 그달에 살던 임차인 기록이 없는 호실(나간 임차인 기록은 퇴실 3개월 뒤 지워짐)은 지금 임차인 조건으로 살고 있었다고 <b>추정</b>하고 표에 "추정 n곳"으로 표시합니다(그 호실의 예전 미납은 알 수 없어 빠짐). 지난달들은 달이 바뀐 뒤 앱을 처음 열 때 한 번 기록해 두고 그 뒤로는 바꾸지 않습니다. 그래서 나중에 호실 조건을 고치거나 입주·퇴실 처리를 해도 지난달 숫자는 그대로이고, 바뀐 내용은 이번 달부터 나타납니다(지난달 입금을 늦게 적어도 지난달 미납은 그대로).</p></div>';
   setTimeout(trendSnap,300);return h}
@@ -1688,7 +1716,7 @@ function render(nav){
   else if(R.v==="m")h+=viewMarket(R.id);
   else if(R.v==="loans")h+=viewLoans();
   else if(R.v==="cost")h+=viewCosts();
-  else if(R.v==="trend")h+=viewTrend();
+  else if(R.v==="trend")h+=viewTrend(R.id&&S.b[R.id]?R.id:"");
   $("#view").innerHTML=h;setHubH();stHead();dateToText($("#view"));var bt=document.getElementById("boot");if(bt)bt.remove();
   document.querySelectorAll("[data-sk]").forEach(function(e){var k=e.getAttribute("data-sk");if(sc[k]!=null&&key===lastKey)e.scrollLeft=sc[k]});
   if((nav||!lastKey)&&key!==lastKey){if(R.ledger){var l=$("#ledger");if(l)setTimeout(function(){l.scrollIntoView({block:"start"});window.scrollBy(0,-120)},0)}else window.scrollTo(0,0)}

@@ -1608,7 +1608,13 @@ function viewTrend(bid){var rg=S.trRange||12,ms=trMonths(bid,rg===6?7:13),wn=fun
 
 function jongYear(){return jongRows().reduce(function(s,r){return s+(+r.amount||0)},0)}
 /* 달별 금액 파일 {kind:"namu-exp-mon", items:[{bid, name, memo, mon:{"YYYY-MM":금액}}]} → 같은 건물·같은 이름 항목(없으면 새로)을 매달 입력으로, 빈 달만 채움 */
-function exImport(d){if(!d||d.kind!=="namu-exp-mon"||!Array.isArray(d.items))throw 0;var rows=(S.exp.rows||[]).slice(),nAdd=0,nFill=0,nSkip=0,nb=0,miss=[];
+/* 세금 납부 파일 {kind:"namu-tax", items:[{kind,bid,year,date,amount,inst,memo,payer}]} → 세금 납부 기록에 추가, 같은 종류·건물·연도·납부일·금액이 이미 있으면 건너뜀 */
+function taxImport(d){var T=(S.exp.tax||[]).slice(),add=0,dup=0,miss=0,n0=Date.now();
+  d.items.forEach(function(it,i){if(it.bid&&!S.b[it.bid]){miss++;return}var y=+it.year||+String(it.date).slice(0,4);
+    if(T.some(function(r){return r.kind===it.kind&&(r.bid||"")===(it.bid||"")&&+r.year===y&&r.date===it.date&&+r.amount===+it.amount})){dup++;return}
+    T.push({id:"tx"+(n0+i).toString(36),kind:it.kind,bid:it.bid||"",year:y,date:it.date,amount:+it.amount||0,inst:it.inst||"",memo:it.memo||"",payer:it.payer||""});add++});
+  S.exp.tax=T;saveExp();render();toast("📥 세금 납부 기록 "+add+"건 추가"+(dup?" · 이미 있는 "+dup+"건은 건너뜀":"")+(miss?" · 없는 건물 "+miss+"건 건너뜀":""),7000)}
+function exImport(d){if(d&&d.kind==="namu-tax"&&Array.isArray(d.items))return taxImport(d);if(!d||d.kind!=="namu-exp-mon"||!Array.isArray(d.items))throw 0;var rows=(S.exp.rows||[]).slice(),nAdd=0,nFill=0,nSkip=0,nb=0,miss=[];
   d.items.forEach(function(it){if(!S.b[it.bid]){miss.push(it.bid);return}var k=-1;rows.forEach(function(r,i){if(k<0&&r.bid===it.bid&&String(r.name||"").replace(/\s/g,"")===String(it.name).replace(/\s/g,""))k=i});
     var r=k<0?{bid:it.bid,name:it.name,amount:0,cycle:"v",memo:"",mon:{}}:Object.assign({},rows[k]);if(k<0)nAdd++;r.cycle="v";r.mon=Object.assign({},r.mon||{});
     Object.keys(it.mon||{}).forEach(function(ym){if(r.mon[ym]!=null&&r.mon[ym]!==""){nSkip++;return}r.mon[ym]=+it.mon[ym]||0;nFill++});
@@ -1651,7 +1657,7 @@ function taxCard(){var ro=S.canWrite?"":" readonly",dis=S.canWrite?"":" disabled
   var bo=function(v){return '<option value="">전체 (건물 없음)</option>'+blist().map(function(b){return '<option value="'+b.id+'"'+(v===b.id?' selected':'')+'>'+esc(b.name)+'</option>'}).join("")};
   var seen={};
   var body=rs.map(function(r){var k=(r.kind||"etc")+"|"+(r.bid||"")+"|"+(r.payer||"")+"|"+(r.year||String(r.date||"").slice(0,4)),o=gk[k],first=!seen[k];seen[k]=1;var id=r.id;
-    var per=o&&first?'<b class="num">'+won(Math.round(o.total/12))+'</b><br><small class="muted">'+idxLabel(o.start)+' ~ '+idxLabel(Math.min(o.end,o.start+12)-1)+(o.rows.length>1?' · 분납 합계 '+won(o.total):'')+(o.end===Infinity||o.end>cur?'':' · 끝남')+(o.start<=cur&&cur<o.end?' <span class="tag renew">지금 반영</span>':'')+'</small>':(o?'<small class="muted">위 합계에 포함</small>':'');
+    var per=o&&first?'<b class="num">'+won(Math.round(o.total/12))+'</b><br><small class="muted">'+idxLabel(o.start)+' ~ '+idxLabel(Math.min(o.end,o.start+12)-1)+(o.rows.length>1?' · '+(o.rows.some(function(x){return x.inst})?'분납 ':'')+'합계 '+won(o.total)+' ('+o.rows.length+'건)':'')+(o.end===Infinity||o.end>cur?'':' · 끝남')+(o.start<=cur&&cur<o.end?' <span class="tag renew">지금 반영</span>':'')+'</small>':(o?'<small class="muted">위 합계에 포함</small>':'');
     return '<tr><td><input class="cell" inputmode="numeric" data-tx="'+id+'|year" value="'+esc(r.year||"")+'" style="width:64px"'+ro+'></td>'+
       '<td><select class="sel" data-tx="'+id+'|kind"'+dis+'>'+TAXK.map(function(t){return '<option value="'+t[0]+'"'+(r.kind===t[0]?' selected':'')+'>'+t[1]+'</option>'}).join("")+'</select></td>'+
       '<td><select class="sel" data-tx="'+id+'|bid"'+dis+'>'+bo(r.bid||"")+'</select></td>'+

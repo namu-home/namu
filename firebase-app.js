@@ -170,6 +170,7 @@ async function backup() {
   alertMsg("백업 파일을 만드는 중입니다…");
   const cols = {};
   for (const c of ["buildings", "units", "ledgers", "market", "meta", "photos"]) { cols[c] = {}; const q = await getDocs(fcol(fs, c)); q.forEach((d) => { if (!(c === "meta" && d.id !== "loans" && d.id !== "expenses" && d.id !== "hug" && d.id !== "departed")) cols[c][d.id] = d.data(); }); }
+  if (role === "owner") { try { const pb = await getDoc(fdoc(fs, "private/bank")); if (pb.exists()) cols.private = { bank: pb.data() }; } catch (e) {} } /* 통장 잔액: 관리자 백업에만 */
   const d = new Date(), p = (n) => String(n).padStart(2, "0"), at = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
   const id = at.replace(/\D/g, "");
   await downloads.save({ filename: `NAMU_backup_${at.slice(0, 10)}_${p(d.getHours())}${p(d.getMinutes())}.json`, data: new Blob([JSON.stringify({ id, at, cols })], { type: "application/json" }) });

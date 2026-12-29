@@ -1445,24 +1445,25 @@ function trendSnap(){if(!S.canWrite||!S.got.u||!S.got.l||!S.got.dep||!S.got.loan
   if(ch){S.trend=m;save("meta/trend",function(){return S.db.doc("meta/trend").set({m:m,at:new Date().toISOString()})})}}
 /* 지난달 말과 그 전달 말을 비교해 무엇이 바뀌었는지 모음 (Home 이번 달 변화 · 추이 보고 공용) */
 function trMan(x){if(!x)return '0원';var a=Math.abs(x);return (x<0?'−':'+')+(a>=1e4?won(Math.round(a/1e4))+'만':won(a))+'원'}
-function trAnalyze(bid){var ms=trMonths(bid,13),A=ms[ms.length-3],B=ms[ms.length-2],NW=ms[ms.length-1],ae=fd(A.E),be=fd(B.E),bym=B.ym;
+/* 미납은 말일끼리(그 전달 말 → 지난달 말), 순수익은 지난달 말 → 지금 */
+function trAnalyze(bid){var ms=trMonths(bid,13),A=ms[ms.length-3],B=ms[ms.length-2],NW=ms[ms.length-1],ae=fd(A.E),be=fd(B.E),td=fd(TODAY),bym=B.ym;
   var uc=[];ulist(bid||undefined).forEach(function(u){var a=Math.max(0,trUn(rows(u.id),+u.carry||0,ae)),b=Math.max(0,trUn(rows(u.id),+u.carry||0,be));if(a!==b)uc.push({u:u,t:bname(u.bid)+' '+u.ho,a:a,b:b,d:b-a,w:a&&!b?'다 받음':!a?'새 미납':b>a?'늘어남':'줄어듦'})});
   (S.dep||[]).forEach(function(o){if(bid&&o.bid!==bid)return;var a=Math.max(0,trUn(o.ledger||[],0,ae)),b=o.out&&o.out<=be?0:Math.max(0,trUn(o.ledger||[],0,be));if(a!==b)uc.push({t:bname(o.bid)+' '+(o.ho||""),a:a,b:b,d:b-a,w:o.out&&o.out<=be&&o.out>ae?'퇴실':b>a?'늘어남':'줄어듦'})});
   uc.sort(function(x,y){return Math.abs(y.d)-Math.abs(x.d)});
   var ev={},evAll=[],add=function(b,s){(ev[b]=ev[b]||[]).push(s);evAll.push(bname(b)+' '+s)};
-  ulist(bid||undefined).forEach(function(u){if(u.name&&u.moveIn&&u.moveIn.slice(0,7)===bym)add(u.bid,u.ho+' 입주');(u.chg||[]).forEach(function(c){var st=(c.next||{}).start||c.at||"";if(st.slice(0,7)===bym)add(u.bid,u.ho+' 재계약')})});
-  (S.dep||[]).forEach(function(o){if(bid&&o.bid!==bid)return;if(o.out&&o.out>ae&&o.out<=be)add(o.bid,(o.ho||"")+' 퇴실')});
-  var bl=[];(bid?[S.b[bid]]:blist()).forEach(function(b){if(!b)return;var pa=trSaved(A.ym,b.id)||trAt(A.E,b.id),pb=trSaved(B.ym,b.id)||trAt(B.E,b.id);var di=pb.inc-pa.inc,dt=pb.int-pa.int,de=pb.ex-pa.ex;if(di||Math.abs(dt)>=1000||de||(ev[b.id]||[]).length)bl.push({id:b.id,n:b.name,d:pb.net-pa.net,di:di,dt:dt,de:de,e:ev[b.id]||[],net:pb.net})});
+  ulist(bid||undefined).forEach(function(u){if(u.name&&u.moveIn&&u.moveIn>be&&u.moveIn<=td)add(u.bid,u.ho+' 입주');(u.chg||[]).forEach(function(c){var st=(c.next||{}).start||c.at||"";if(st>be&&st<=td)add(u.bid,u.ho+' 재계약')})});
+  (S.dep||[]).forEach(function(o){if(bid&&o.bid!==bid)return;if(o.out&&o.out>be&&o.out<=td)add(o.bid,(o.ho||"")+' 퇴실')});
+  var bl=[];(bid?[S.b[bid]]:blist()).forEach(function(b){if(!b)return;var pa=trSaved(B.ym,b.id)||trAt(B.E,b.id),pb=trAt(NW.E,b.id);var di=pb.inc-pa.inc,dt=pb.int-pa.int,de=pb.ex-pa.ex;if(di||Math.abs(dt)>=1000||de||(ev[b.id]||[]).length)bl.push({id:b.id,n:b.name,d:pb.net-pa.net,di:di,dt:dt,de:de,e:ev[b.id]||[],net:pb.net})});
   bl.sort(function(x,y){return Math.abs(y.d)-Math.abs(x.d)});
-  return {ms:ms,A:A,B:B,NW:NW,P:A.v,N:B.v,uc:uc,bl:bl,ev:evAll}}
+  return {ms:ms,A:A,B:B,NW:NW,P:A.v,N:B.v,QP:B.v,QN:NW.v,uc:uc,bl:bl,ev:evAll}}
 /* Home: 지난달(말일 기준) 변화 — 그 전달 말과 비교 */
-function chgReport(){var r=trAnalyze(""),P=r.P,N=r.N,am=+r.A.ym.slice(5),bm=+r.B.ym.slice(5);
+function chgReport(){var r=trAnalyze(""),P=r.P,N=r.N,QP=r.QP,QN=r.QN,am=+r.A.ym.slice(5),bm=+r.B.ym.slice(5);
   var sg=function(x,lowGood){return !x?'<span class="muted">변화 없음</span>':'<b class="'+((lowGood?x<0:x>0)?'up':'dn')+'">'+trMan(x)+'</b>'};
   var li=function(t,d,w,lowGood){return '<li><span>'+esc(t)+(w?' <small class="muted">'+esc(w)+'</small>':'')+'</span>'+sg(d,lowGood)+'</li>'};
-  var h='<div class="card sum-card chg-card"><div class="card-h"><h3>'+bm+'월 변화<span class="sub">'+am+'월 말 → '+bm+'월 말</span></h3><a class="btn sm" href="#report">자세한 보고 ›</a></div>';
-  h+='<div class="chg-sec"><div class="chg-h"><b>미납 합계</b> <span class="num">'+won(P.un)+' → '+won(N.un)+'</span> '+sg(N.un-P.un,true)+'</div>'+(r.uc.length?'<ul class="chg-l">'+r.uc.slice(0,5).map(function(x){return li(x.t,x.d,x.w,true)}).join("")+(r.uc.length>5?'<li class="muted">외 '+(r.uc.length-5)+'곳</li>':'')+'</ul>':'<p class="muted chg-n">호실별 미납 변화 없음</p>')+'</div>';
-  h+='<div class="chg-sec"><div class="chg-h"><b>월 순수익</b> <span class="num">'+won(P.net)+' → '+won(N.net)+'</span> '+sg(N.net-P.net)+'</div>'+
-    '<p class="chg-n muted">월세+관리비 '+trMan(N.inc-P.inc)+' · 이자 '+trMan(-(N.int-P.int))+' · 지출 '+trMan(-(N.ex-P.ex))+' <small>(순수익에 미친 영향)</small></p>'+
+  var h='<div class="card sum-card chg-card"><div class="card-h"><h3>변화 보고<span class="sub">미납 '+am+'월 말 → '+bm+'월 말 · 순수익 '+bm+'월 말 → 지금</span></h3><a class="btn sm" href="#report">자세한 보고 ›</a></div>';
+  h+='<div class="chg-sec"><div class="chg-h"><b>미납 합계</b> <small class="muted">'+am+'월 말 → '+bm+'월 말</small> <span class="num">'+won(P.un)+' → '+won(N.un)+'</span> '+sg(N.un-P.un,true)+'</div>'+(r.uc.length?'<ul class="chg-l">'+r.uc.slice(0,5).map(function(x){return li(x.t,x.d,x.w,true)}).join("")+(r.uc.length>5?'<li class="muted">외 '+(r.uc.length-5)+'곳</li>':'')+'</ul>':'<p class="muted chg-n">호실별 미납 변화 없음</p>')+'</div>';
+  h+='<div class="chg-sec"><div class="chg-h"><b>월 순수익</b> <small class="muted">'+bm+'월 말 → 지금</small> <span class="num">'+won(QP.net)+' → '+won(QN.net)+'</span> '+sg(QN.net-QP.net)+'</div>'+
+    '<p class="chg-n muted">월세+관리비 '+trMan(QN.inc-QP.inc)+' · 이자 '+trMan(-(QN.int-QP.int))+' · 지출 '+trMan(-(QN.ex-QP.ex))+' <small>(순수익에 미친 영향)</small></p>'+
     (r.bl.length?'<ul class="chg-l">'+r.bl.slice(0,5).map(function(x){var w=[];if(x.e.length)w.push(x.e.join(", "));if(x.di)w.push('월세+관리비 '+trMan(x.di));if(Math.abs(x.dt)>=1000)w.push('이자 '+trMan(-x.dt));if(x.de)w.push('지출 '+trMan(-x.de));return li(x.n,x.d,w.join(" · "))}).join("")+'</ul>':'')+'</div></div>';
   return h}
 /* 추이: 자세한 보고와 해결 방안 (글로) */
@@ -1472,10 +1473,10 @@ function trReport(bid){var r=trAnalyze(bid),P=r.P,N=r.N,ms=r.ms.filter(function(
   var nets=ms.map(function(x){return +x.v.net||0}),avg=nets.reduce(function(s,v){return s+v},0)/(nets.length||1),neg=ms.filter(function(x){return x.v.net<0}),hiM=ms[nets.indexOf(Math.max.apply(null,nets))],loM=ms[nets.indexOf(Math.min.apply(null,nets))];
   /* 1. 순수익 */
   var ab=function(v){return trMan(Math.abs(v)).replace(/^\+/,'')},cj=function(l,d){return l+' '+ab(d)+(d>0?' 늘고':' 줄고')};
-  var dn=N.net-P.net,parts=[];if(N.inc-P.inc)parts.push(cj('월세+관리비가',N.inc-P.inc));if(Math.round(N.int-P.int))parts.push(cj('이자가',N.int-P.int));if(N.ex-P.ex)parts.push(cj('공과금 등 지출이',N.ex-P.ex));
-  var t1='<p>'+bm+'월 순수익은 <b>'+W(N.net)+'</b>으로 '+(dn?am+'월('+W(P.net)+')보다 <b>'+ab(dn)+'</b> '+(dn>0?'늘었습니다':'줄었습니다'):am+'월과 같습니다')+'.'+(parts.length?' '+parts.join(', ').replace(/고$/,'어서')+' 생긴 차이입니다.':'')+'</p>';
+  var QP=r.QP,QN=r.QN,dn=QN.net-QP.net,parts=[];if(QN.inc-QP.inc)parts.push(cj('월세+관리비가',QN.inc-QP.inc));if(Math.round(QN.int-QP.int))parts.push(cj('이자가',QN.int-QP.int));if(QN.ex-QP.ex)parts.push(cj('공과금 등 지출이',QN.ex-QP.ex));
+  var t1='<p>지금 월 순수익은 <b>'+W(QN.net)+'</b>으로 '+(dn?bm+'월 말('+W(QP.net)+')보다 <b>'+ab(dn)+'</b> '+(dn>0?'늘었습니다':'줄었습니다'):bm+'월 말과 같습니다')+'.'+(parts.length?' '+parts.join(', ').replace(/고$/,'어서')+' 생긴 차이입니다.':'')+'</p>';
   if(r.bl.length&&!bid)t1+='<p>건물별로 보면:</p><ul class="rp-l">'+r.bl.map(function(x){var w=[];if(x.e.length)w.push(x.e.join(", "));if(x.di)w.push('월세+관리비 '+trMan(x.di));if(Math.abs(x.dt)>=1000)w.push('이자 '+trMan(x.dt));return '<li><b>'+esc(x.n)+'</b> '+(x.d?trMan(x.d):'변화 없음')+(w.length?' <span class="muted">('+esc(w.join(" · "))+')</span>':'')+'</li>'}).join('')+'</ul>';
-  else if(r.ev.length)t1+='<p>'+bm+'월에 있었던 일: '+esc(r.ev.join(", "))+'.</p>';
+  else if(r.ev.length)t1+='<p>'+bm+'월 말 뒤에 있었던 일: '+esc(r.ev.join(", "))+'.</p>';
   t1+='<p>'+ms.length+'개월('+trYm(ms[0].ym)+' ~ '+trYm(ms[ms.length-1].ym)+', 아직 끝나지 않은 이번 달은 뺌) 동안 한 달 평균 순수익은 <b>'+W(avg)+'</b>이고, 가장 많았던 달은 '+trYm(hiM.ym)+'('+W(hiM.v.net)+'), 가장 적었던 달은 '+trYm(loM.ym)+'('+W(loM.v.net)+')입니다.'+(neg.length?' 적자였던 달이 <b>'+neg.length+'번</b> 있었습니다.':'')+'</p>';
   /* 2. 미납 */
   var du=N.un-P.un,ups=r.uc.filter(function(x){return x.d>0}),downs=r.uc.filter(function(x){return x.d<0});
@@ -1496,7 +1497,7 @@ function trReport(bid){var r=trAnalyze(bid),P=r.P,N=r.N,ms=r.ms.filter(function(
   var off=occ.filter(function(u){return u.autoBill===false&&monthly(u)>0});if(off.length)fix.push('<b>자동 청구를 끈 호실 '+off.length+'곳</b>: 월세+관리비 '+W(off.reduce(function(s,u){return s+monthly(u)},0))+'이 순수익에 빠져 있습니다. 실제로 받는 돈이면 자동 청구를 켜야 순수익이 맞게 나옵니다.');
   if(N.net<0)fix.push('<b>순수익이 적자</b>입니다: 이자 비중이 큰 대출부터 금리 조정·일부 상환을 검토하고, 공실을 먼저 채우는 것이 가장 효과가 큽니다.');
   if(!fix.length)fix.push('지금은 눈에 띄는 문제가 없습니다. 지금처럼 매달 미납과 만기를 확인하세요.');
-  return '<div class="card tr-rep"><div class="card-h"><h3>'+(bid?esc(bname(bid))+' ':'')+bm+'월 보고<span class="sub">'+am+'월 말 → '+bm+'월 말 · 말일 기준</span></h3></div>'+
+  return '<div class="card tr-rep"><div class="card-h"><h3>'+(bid?esc(bname(bid))+' ':'')+'보고<span class="sub">순수익 '+bm+'월 말 → 지금 · 미납 '+am+'월 말 → '+bm+'월 말</span></h3></div>'+
     '<div class="tr-rs"><h4>💰 순수익</h4>'+t1+'</div><div class="tr-rs"><h4>📌 미납</h4>'+t2+'</div><div class="tr-rs"><h4>🏦 보증금 · 대출</h4>'+t3+'</div>'+
     '<div class="tr-rs tr-fix"><h4>✅ 해결 방안</h4><ol>'+fix.map(function(x){return '<li>'+x+'</li>'}).join("")+'</ol><p class="note">앱에 적힌 숫자로 만든 참고용 안내입니다. 대출·법적 절차는 은행이나 전문가와 확인하세요.</p></div></div>'}
 function trW(full){var vw=Math.min(window.innerWidth||1300,1300)-66,one=vw<720;return Math.round(Math.max(260,(full||one)?vw-32:(vw-14)/2-32))} /* 칸 너비에 맞춰 그려 글자·점이 찌그러지지 않게 */

@@ -1611,7 +1611,7 @@ function jongYear(){return jongRows().reduce(function(s,r){return s+(+r.amount||
 /* 세금 납부 파일 {kind:"namu-tax", items:[{kind,bid,year,date,amount,inst,memo,payer}]} → 세금 납부 기록에 추가, 같은 종류·건물·연도·납부일·금액이 이미 있으면 건너뜀 */
 function taxImport(d){var T=(S.exp.tax||[]).slice(),add=0,dup=0,miss=0,n0=Date.now();
   d.items.forEach(function(it,i){if(it.bid&&!S.b[it.bid]){miss++;return}var y=+it.year||+String(it.date).slice(0,4);
-    if(T.some(function(r){return r.kind===it.kind&&(r.bid||"")===(it.bid||"")&&+r.year===y&&r.date===it.date&&+r.amount===+it.amount})){dup++;return}
+    if(T.some(function(r){return r.kind===it.kind&&(r.bid||"")===(it.bid||"")&&(r.payer||"")===(it.payer||"")&&+r.year===y&&r.date===it.date&&+r.amount===+it.amount})){dup++;return}
     T.push({id:"tx"+(n0+i).toString(36),kind:it.kind,bid:it.bid||"",year:y,date:it.date,amount:+it.amount||0,inst:it.inst||"",memo:it.memo||"",payer:it.payer||""});add++});
   S.exp.tax=T;saveExp();render();toast("📥 세금 납부 기록 "+add+"건 추가"+(dup?" · 이미 있는 "+dup+"건은 건너뜀":"")+(miss?" · 없는 건물 "+miss+"건 건너뜀":""),7000)}
 function exImport(d){if(d&&d.kind==="namu-tax"&&Array.isArray(d.items))return taxImport(d);if(!d||d.kind!=="namu-exp-mon"||!Array.isArray(d.items))throw 0;var rows=(S.exp.rows||[]).slice(),nAdd=0,nFill=0,nSkip=0,nb=0,miss=[];

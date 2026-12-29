@@ -445,7 +445,7 @@ input[type=date]::-webkit-datetime-edit{display:inline-flex;justify-content:cent
 .hug-src{font-size:13px;margin:0 0 8px}.hug-src.exp{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:6px 10px}.hug-src span{color:var(--muted)}.hug-tg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.hug-pre{display:inline-flex;gap:4px;align-items:center;white-space:nowrap;font-size:12px;color:var(--muted);cursor:pointer;margin-left:6px}
 .sum-col{display:flex;flex-direction:column;gap:16px;min-width:0}.chg-sec{padding:4px 0 10px}.chg-sec+.chg-sec{border-top:1px solid var(--line);padding-top:12px}.chg-h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.chg-h .num{color:var(--muted);font-size:13px}.chg-n{font-size:12.5px;margin:4px 0}
 .chg-l{list-style:none;margin:6px 0 0;padding:0}.chg-l li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:13px;border-bottom:1px dashed var(--line)}.chg-l li:last-child{border-bottom:0}.chg-card .up{color:var(--teal)}.chg-card .dn{color:var(--bad)}
-.tr-rep{padding:16px 18px}.tr-rs{padding:8px 0}.tr-rs+.tr-rs{border-top:1px solid var(--line)}.tr-rs h4{margin:4px 0 6px;font-size:14px}.tr-rs p{margin:4px 0;line-height:1.75;font-size:13.5px}.tr-fix ol{margin:4px 0;padding-left:20px;line-height:1.75;font-size:13.5px}.tr-fix li{margin:4px 0}
+.tr-rep{padding:16px 18px}.rp-l{margin:4px 0 8px;padding-left:20px;font-size:13.5px;line-height:1.75}.rp-l li{margin:2px 0}.tr-rep .up{color:var(--teal)}.tr-rep .dn{color:var(--bad)}.tr-go{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:14px 16px}.tr-rs{padding:8px 0}.tr-rs+.tr-rs{border-top:1px solid var(--line)}.tr-rs h4{margin:4px 0 6px;font-size:14px}.tr-rs p{margin:4px 0;line-height:1.75;font-size:13.5px}.tr-fix ol{margin:4px 0;padding-left:20px;line-height:1.75;font-size:13.5px}.tr-fix li{margin:4px 0}
 .tr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.tr-grid .tr-c:nth-child(-n+2){grid-column:1/-1}@media (max-width:760px){.tr-grid{grid-template-columns:1fr}}
 .tr-c{padding:14px 16px}.tr-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin-bottom:6px}.tr-t{font-weight:700;color:var(--muted);font-size:13px}.tr-n{font-size:22px}.tr-d{font-size:12px}.tr-d.up{color:var(--teal)}.tr-d.dn{color:var(--bad)}.tr-svg{width:100%;height:auto;display:block}.tr-box{position:relative;touch-action:pan-y;cursor:crosshair}.tr-gl{position:absolute;top:22px;bottom:26px;width:0;border-left:1px dashed var(--muted);display:none;pointer-events:none}.tr-tip{position:absolute;top:0;transform:translateX(-50%);background:var(--fg);color:var(--bg);border-radius:8px;padding:6px 10px;font-size:12px;line-height:1.35;white-space:nowrap;display:none;pointer-events:none;box-shadow:var(--shadow);text-align:center;z-index:2}.tr-tip b{display:block;font-weight:600;opacity:.8;font-size:11px}.tr-tip span{font-size:14px;font-weight:700}.tr-tip small{display:block;opacity:.75}.tr-box.on .tr-tip,.tr-box.on .tr-gl{display:block}
 .tr-rng{display:inline-flex;gap:4px;margin-left:auto}.tr-sum .tr-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:10px 0}.tr-sum .tr-row+.tr-row{border-top:1px solid var(--line)}.tr-sum .tr-row small{color:var(--muted)}.tr-sub{font-size:12px;color:var(--muted)}
@@ -718,6 +718,8 @@ function route(){var h=(location.hash||"").replace(/^#/,"");var m;
   if(h==="costs")return {v:"cost"};
   if(h==="trend")return {v:"trend"};
   if((m=/^trend-(.+)$/.exec(h)))return {v:"trend",id:m[1]};
+  if(h==="report")return {v:"report"};
+  if((m=/^report-(.+)$/.exec(h)))return {v:"report",id:m[1]};
   if(h==="home")return {v:"home"};
   return {v:"sum"}}
 function go(h){if(("#"+h)===location.hash){render(true)}else location.hash=h}
@@ -745,22 +747,23 @@ function expList(){return ulist().filter(function(u){return u.name}).map(functio
 /* Home·전체 현황 만기 개수 = 갱신/해지 안 고른 만기 3개월 안 호실 + 계약 해지 원하는 호실 */
 function expAlert(){return expList().filter(function(x){return x.todo}).concat(ulist().filter(function(u){return u.terminate&&u.name}).map(function(u){return {u:u}}))}
 function renderTabs(R){var n=expList().filter(function(x){return x.todo}).length;
-  var T=[["sum","Home"],["home","전체 현황"],["b","건물"],["expiry","만기 알림",n],["market","매물장"],["loans","이자계산"],["costs","지출"],["trend","추이"]];
-  var on={trend:"trend",cost:"costs",sum:"sum",home:"home",b:"b",u:"b",exp:"expiry",m:"market",loans:"loans"}[R.v];
+  var T=[["sum","Home"],["home","전체 현황"],["b","건물"],["expiry","만기 알림",n],["market","매물장"],["loans","이자계산"],["costs","지출"],["trend","추이"],["report","보고"]];
+  var on={report:"report",trend:"trend",cost:"costs",sum:"sum",home:"home",b:"b",u:"b",exp:"expiry",m:"market",loans:"loans"}[R.v];
   $("#tabs").innerHTML=T.map(function(t){return '<button type="button" class="tab'+(on===t[0]?" on":"")+'" data-go="'+(t[0]==="b"?"b-"+(curBid(R)||firstBid()):t[0])+'">'+t[1]+(t[2]?'<span class="cnt">'+t[2]+'</span>':"")+'</button>'}).join("")}
 function firstBid(){var b=blist()[0];return b?b.id:""}
-function curBid(R){if(R.v==="b"||R.v==="m"||R.v==="trend")return R.id;if(R.v==="u"&&S.u[R.id])return S.u[R.id].bid;return ""}
+function curBid(R){if(R.v==="b"||R.v==="m"||R.v==="trend"||R.v==="report")return R.id;if(R.v==="u"&&S.u[R.id])return S.u[R.id].bid;return ""}
 function renderJump(R){var bid=curBid(R)||"";var uid=R.v==="u"?R.id:"";
   var c=R.v==="sum"?'<b>Home</b>':'<a href="#home">전체 현황</a>';
   if(R.v==="exp")c+='<span class="sep">›</span><b>만기 알림</b>';
   if(R.v==="cost")c+='<span class="sep">›</span><b>지출</b>';
   if(R.v==="trend")c+='<span class="sep">›</span>'+(R.id?'<a href="#trend">추이</a>':'<b>추이</b>');
+  if(R.v==="report")c+='<span class="sep">›</span>'+(R.id?'<a href="#report">보고</a>':'<b>보고</b>');
   if(R.v==="loans")c+='<span class="sep">›</span><b>이자계산</b>';
   if(bid&&S.b[bid]){c+='<span class="sep">›</span>'+(R.v==="b"?'<b>'+esc(bname(bid))+'</b>':'<a href="#b-'+bid+'">'+esc(bname(bid))+'</a>')}
   if(R.v==="m")c+='<span class="sep">›</span><b>매물장</b>';
   if(uid&&S.u[uid])c+='<span class="sep">›</span><b>'+esc(S.u[uid].ho)+'</b>';
   var bo='<option value="">건물 선택</option>'+blist().map(function(b){return '<option value="'+b.id+'"'+(b.id===bid?" selected":"")+'>'+esc(b.name)+'</option>'}).join("");
-  var us=bid&&R.v!=="trend"?ulist(bid):[];
+  var us=bid&&R.v!=="trend"&&R.v!=="report"?ulist(bid):[];
   var uo='<option value="">호실 선택</option>'+us.map(function(u){return '<option value="'+u.id+'"'+(u.id===uid?" selected":"")+'>'+esc(u.ho)+(u.name?" "+esc(u.name):" (공실)")+'</option>'}).join("");
   $("#jump").innerHTML='<div class="crumb">'+c+'</div><div class="pick"><select class="sel" id="jb" aria-label="건물로 이동">'+bo+'</select>'+
     (us.length?'<select class="sel" id="ju" aria-label="호실로 이동">'+uo+'</select>':'')+
@@ -768,7 +771,7 @@ function renderJump(R){var bid=curBid(R)||"";var uid=R.v==="u"?R.id:"";
     (bid&&R.v!=="m"?'<a class="btn sm" href="#m-'+bid+'">매물장</a>':'')+'</div>';
 }
 document.addEventListener("change",function(e){
-  if(e.target.id==="jb"){var RR=route();if(RR.v==="trend"){go(e.target.value?"trend-"+e.target.value:"trend");return}go(e.target.value?"b-"+e.target.value:"home")}
+  if(e.target.id==="jb"){var RR=route();if(RR.v==="trend"||RR.v==="report"){go(e.target.value?RR.v+"-"+e.target.value:RR.v);return}go(e.target.value?"b-"+e.target.value:"home")}
   else if(e.target.id==="ju"&&e.target.value){go("u-"+e.target.value)}
 });
 
@@ -1456,13 +1459,14 @@ function trAnalyze(bid){var ms=trMonths(bid,13),A=ms[ms.length-3],B=ms[ms.length
 function chgReport(){var r=trAnalyze(""),P=r.P,N=r.N,am=+r.A.ym.slice(5),bm=+r.B.ym.slice(5);
   var sg=function(x,lowGood){return !x?'<span class="muted">변화 없음</span>':'<b class="'+((lowGood?x<0:x>0)?'up':'dn')+'">'+trMan(x)+'</b>'};
   var li=function(t,d,w,lowGood){return '<li><span>'+esc(t)+(w?' <small class="muted">'+esc(w)+'</small>':'')+'</span>'+sg(d,lowGood)+'</li>'};
-  var h='<div class="card sum-card chg-card"><div class="card-h"><h3>'+bm+'월 변화<span class="sub">'+am+'월 말 → '+bm+'월 말</span></h3><a class="btn sm" href="#trend">자세한 보고 ›</a></div>';
+  var h='<div class="card sum-card chg-card"><div class="card-h"><h3>'+bm+'월 변화<span class="sub">'+am+'월 말 → '+bm+'월 말</span></h3><a class="btn sm" href="#report">자세한 보고 ›</a></div>';
   h+='<div class="chg-sec"><div class="chg-h"><b>미납 합계</b> <span class="num">'+won(P.un)+' → '+won(N.un)+'</span> '+sg(N.un-P.un,true)+'</div>'+(r.uc.length?'<ul class="chg-l">'+r.uc.slice(0,5).map(function(x){return li(x.t,x.d,x.w,true)}).join("")+(r.uc.length>5?'<li class="muted">외 '+(r.uc.length-5)+'곳</li>':'')+'</ul>':'<p class="muted chg-n">호실별 미납 변화 없음</p>')+'</div>';
   h+='<div class="chg-sec"><div class="chg-h"><b>월 순수익</b> <span class="num">'+won(P.net)+' → '+won(N.net)+'</span> '+sg(N.net-P.net)+'</div>'+
     '<p class="chg-n muted">월세+관리비 '+trMan(N.inc-P.inc)+' · 이자 '+trMan(-(N.int-P.int))+' · 지출 '+trMan(-(N.ex-P.ex))+' <small>(순수익에 미친 영향)</small></p>'+
     (r.bl.length?'<ul class="chg-l">'+r.bl.slice(0,5).map(function(x){var w=[];if(x.e.length)w.push(x.e.join(", "));if(x.di)w.push('월세+관리비 '+trMan(x.di));if(Math.abs(x.dt)>=1000)w.push('이자 '+trMan(-x.dt));if(x.de)w.push('지출 '+trMan(-x.de));return li(x.n,x.d,w.join(" · "))}).join("")+'</ul>':'')+'</div></div>';
   return h}
 /* 추이: 자세한 보고와 해결 방안 (글로) */
+function trYm(ym){return ym.slice(2,4)+'년 '+(+ym.slice(5))+'월'}
 function trReport(bid){var r=trAnalyze(bid),P=r.P,N=r.N,ms=r.ms.filter(function(x){return !x.cur}),am=+r.A.ym.slice(5),bm=+r.B.ym.slice(5),W=function(v){return won(Math.round(v))+'원'},E=function(v){return eokMan(v)+'원'},pc=function(v){return (v*100).toFixed(2)+'%'};
   var us=ulist(bid||undefined),occ=us.filter(function(u){return u.name}),vac=us.filter(function(u){return !u.name}),P2=[],F=[],fix=[];
   var nets=ms.map(function(x){return +x.v.net||0}),avg=nets.reduce(function(s,v){return s+v},0)/(nets.length||1),neg=ms.filter(function(x){return x.v.net<0}),hiM=ms[nets.indexOf(Math.max.apply(null,nets))],loM=ms[nets.indexOf(Math.min.apply(null,nets))];
@@ -1470,14 +1474,14 @@ function trReport(bid){var r=trAnalyze(bid),P=r.P,N=r.N,ms=r.ms.filter(function(
   var ab=function(v){return trMan(Math.abs(v)).replace(/^\+/,'')},cj=function(l,d){return l+' '+ab(d)+(d>0?' 늘고':' 줄고')};
   var dn=N.net-P.net,parts=[];if(N.inc-P.inc)parts.push(cj('월세+관리비가',N.inc-P.inc));if(Math.round(N.int-P.int))parts.push(cj('이자가',N.int-P.int));if(N.ex-P.ex)parts.push(cj('공과금 등 지출이',N.ex-P.ex));
   var t1='<p>'+bm+'월 순수익은 <b>'+W(N.net)+'</b>으로 '+(dn?am+'월('+W(P.net)+')보다 <b>'+ab(dn)+'</b> '+(dn>0?'늘었습니다':'줄었습니다'):am+'월과 같습니다')+'.'+(parts.length?' '+parts.join(', ').replace(/고$/,'어서')+' 생긴 차이입니다.':'')+'</p>';
-  if(r.bl.length&&!bid)t1+='<p>건물별로 보면 '+r.bl.slice(0,4).map(function(x){var w=[];if(x.e.length)w.push(x.e.join(", "));if(x.di)w.push('월세+관리비 '+trMan(x.di));if(Math.abs(x.dt)>=1000)w.push('이자 '+trMan(x.dt));return '<b>'+esc(x.n)+'</b> '+(x.d?trMan(x.d):'변화 없음')+(w.length?'('+esc(w.join(" · "))+')':'')}).join(', ')+'입니다.</p>';
+  if(r.bl.length&&!bid)t1+='<p>건물별로 보면:</p><ul class="rp-l">'+r.bl.map(function(x){var w=[];if(x.e.length)w.push(x.e.join(", "));if(x.di)w.push('월세+관리비 '+trMan(x.di));if(Math.abs(x.dt)>=1000)w.push('이자 '+trMan(x.dt));return '<li><b>'+esc(x.n)+'</b> '+(x.d?trMan(x.d):'변화 없음')+(w.length?' <span class="muted">('+esc(w.join(" · "))+')</span>':'')+'</li>'}).join('')+'</ul>';
   else if(r.ev.length)t1+='<p>'+bm+'월에 있었던 일: '+esc(r.ev.join(", "))+'.</p>';
-  t1+='<p>'+ms.length+'개월 동안 한 달 평균 순수익은 <b>'+W(avg)+'</b>이고, 가장 많았던 달은 '+(+hiM.ym.slice(5))+'월('+W(hiM.v.net)+'), 가장 적었던 달은 '+(+loM.ym.slice(5))+'월('+W(loM.v.net)+')입니다.'+(neg.length?' 적자였던 달이 <b>'+neg.length+'번</b> 있었습니다.':'')+'</p>';
+  t1+='<p>'+ms.length+'개월('+trYm(ms[0].ym)+' ~ '+trYm(ms[ms.length-1].ym)+', 아직 끝나지 않은 이번 달은 뺌) 동안 한 달 평균 순수익은 <b>'+W(avg)+'</b>이고, 가장 많았던 달은 '+trYm(hiM.ym)+'('+W(hiM.v.net)+'), 가장 적었던 달은 '+trYm(loM.ym)+'('+W(loM.v.net)+')입니다.'+(neg.length?' 적자였던 달이 <b>'+neg.length+'번</b> 있었습니다.':'')+'</p>';
   /* 2. 미납 */
   var du=N.un-P.un,ups=r.uc.filter(function(x){return x.d>0}),downs=r.uc.filter(function(x){return x.d<0});
-  var t2='<p>'+bm+'월 말 미납은 <b>'+W(N.un)+'</b>으로 '+(du?am+'월 말보다 <b>'+ab(du)+'</b> '+(du>0?'늘었습니다':'줄었습니다'):am+'월 말과 같습니다')+'.'+(ups.length?' 늘어난 곳은 '+ups.slice(0,4).map(function(x){return esc(x.t)+'('+trMan(x.d)+', '+x.w+')'}).join(', ')+(ups.length>4?' 외 '+(ups.length-4)+'곳':'')+'입니다.':'')+(downs.length?' 줄어든 곳은 '+downs.slice(0,3).map(function(x){return esc(x.t)+'('+trMan(x.d)+')'}).join(', ')+(downs.length>3?' 외 '+(downs.length-3)+'곳':'')+'입니다.':'')+'</p>';
+  var t2='<p>'+bm+'월 말 미납은 <b>'+W(N.un)+'</b>으로 '+(du?am+'월 말보다 <b>'+ab(du)+'</b> '+(du>0?'늘었습니다':'줄었습니다'):am+'월 말과 같습니다')+'.</p>'+(ups.length?'<p>늘어난 곳 '+ups.length+'곳:</p><ul class="rp-l">'+ups.map(function(x){return '<li>'+esc(x.t)+' <b class="dn">'+trMan(x.d)+'</b> <span class="muted">('+x.w+' · '+trYm(r.B.ym)+' 말 '+W(x.b)+')</span></li>'}).join('')+'</ul>':'')+(downs.length?'<p>줄어든 곳 '+downs.length+'곳:</p><ul class="rp-l">'+downs.map(function(x){return '<li>'+esc(x.t)+' <b class="up">'+trMan(x.d)+'</b> <span class="muted">('+x.w+(x.b?' · 남은 미납 '+W(x.b):'')+')</span></li>'}).join('')+'</ul>':'');
   var long=occ.map(function(u){var x=unpaid(u),m=monthly(u);return {u:u,x:x,n:m>0?x/m:0}}).filter(function(o){return o.n>=2}).sort(function(a,b){return b.n-a.n});
-  if(long.length)t2+='<p>지금 <b>2개월치 이상</b> 밀린 호실이 '+long.length+'곳 있습니다: '+long.slice(0,5).map(function(o){return esc(bname(o.u.bid)+' '+o.u.ho)+' '+W(o.x)+'('+o.n.toFixed(1).replace(/\.0$/,'')+'개월)'}).join(', ')+(long.length>5?' 외 '+(long.length-5)+'곳':'')+'.</p>';
+  if(long.length)t2+='<p>지금 <b>2개월치 이상</b> 밀린 호실 '+long.length+'곳:</p><ul class="rp-l">'+long.map(function(o){return '<li><a href="#u-'+o.u.id+'">'+esc(bname(o.u.bid)+' '+o.u.ho)+'</a> '+esc(o.u.name||'')+' <b class="dn">'+W(o.x)+'</b> <span class="muted">('+o.n.toFixed(1).replace(/\.0$/,'')+'개월치)</span></li>'}).join('')+'</ul>';
   /* 3. 보증금 · 대출 */
   var t3='<p>보증금 합계는 '+E(N.dep)+'('+(N.dep-P.dep?am+'월 말보다 '+trMan(N.dep-P.dep):am+'월 말과 같음')+')입니다. 대출 잔액은 '+E(N.loan)+'으로 '+(N.loan-ms[0].v.loan?ms.length+'개월 전('+E(ms[0].v.loan)+')보다 '+ab(N.loan-ms[0].v.loan)+(N.loan<ms[0].v.loan?' 줄었고':' 늘었고'):ms.length+'개월 전과 같고')+', 한 달 이자는 '+W(N.int)+', 평균 금리는 '+pc(N.rate)+'입니다.'+(N.inc>0?' 월세+관리비 가운데 <b>'+Math.round(N.int/N.inc*100)+'%</b>가 이자로 나갑니다.':'')+'</p>';
   /* 해결 방안 */
@@ -1520,6 +1524,9 @@ document.addEventListener("pointermove",function(e){if(e.pointerType==="touch")r
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".tr-box");document.querySelectorAll(".tr-box.on").forEach(function(x){if(x!==b)x.classList.remove("on")});if(b)trTip(b,e.clientX)});
 function trCard(ms0,key,t,fmt,o){o=o||{};var ms=o.endOnly?ms0.filter(function(x){return !x.cur}):ms0,now=ms0[ms0.length-1];var a=+ms[ms.length-1].v[key]||0,b=+ms[ms.length-2].v[key]||0,d=a-b;if(Math.abs(d)<(o.eps||1))d=0;var up=o.lowGood?d<0:d>0;
   return '<div class="card tr-c"><div class="tr-h"><span class="tr-t">'+t+(o.endOnly?' <small>('+(+ms[ms.length-1].ym.slice(5))+'월 말 기준)</small>':'')+'</span><b class="tr-n num'+(o.bad&&a>0?' pos':'')+'">'+fmt(a)+'</b><span class="tr-d num '+(!d?'muted':up?'up':'dn')+'">'+(!d?'지난달과 같음':(d>0?'▲ ':'▼ ')+fmt(Math.abs(d))+(o.endOnly?' (그 전달 말 대비)':' (지난달 대비)'))+'</span>'+(o.endOnly?'<span class="tr-sub">오늘 현재 '+fmt(+now.v[key]||0)+' · 매일 바뀌는 숫자라 그래프는 말일 기준</span>':'')+'</div>'+trChart(ms,key,{fmt:fmt,col:o.col,bar:o.bar,zero:o.zero,t:t,full:o.full,minSpan:o.minSpan})+'</div>'}
+function viewReport(bid){var h='<section class="hero"><div class="hero-body"><p class="eyebrow">REPORT · 보고</p><h1>'+(bid?esc(bname(bid))+' 보고':'보고')+'</h1><p class="lead">지난달 말과 그 전달 말을 비교해 <b>순수익·미납·보증금·대출</b>이 왜 바뀌었는지 글로 정리하고, 지금 상황에 맞는 <b>해결 방안</b>을 알려 드립니다. 건물을 고르면 그 건물만 봅니다.</p></div></section>'+
+    '<div class="bar"><div class="chips"><button type="button" class="chip'+(bid?'':' on')+'" data-go="report">전체</button>'+blist().map(function(b){return '<button type="button" class="chip'+(bid===b.id?' on':'')+'" data-go="'+(bid===b.id?'report':'report-'+b.id)+'">'+esc(b.name)+'</button>'}).join("")+'</div><a class="btn sm" href="#trend'+(bid?'-'+bid:'')+'" style="margin-left:auto">📈 추이 그래프 ›</a></div><div style="height:12px"></div>';
+  try{h+=trReport(bid)}catch(e){h+='<div class="card empty">보고를 만들 자료가 아직 부족합니다.</div>'}setTimeout(trendSnap,300);return h}
 function viewTrend(bid){var rg=S.trRange||12,ms=trMonths(bid,rg===6?7:13),wn=function(v){return won(v)+'원'},ek=function(v){return eokMan(v)+'원'},pc=function(v){return (v*100).toFixed(2)+'%'};
   var h='<section class="hero"><div class="hero-body"><p class="eyebrow">TREND · 추이</p><h1>'+(bid?esc(bname(bid))+' 추이':'추이')+'</h1><p class="lead">달마다 <b>순수익 · 미납 · 보증금 · 대출 · 금리</b>가 어떻게 바뀌었는지 봅니다. 그래프에 마우스를 올리거나(휴대폰은 누르면) 그달 금액이 나옵니다. 연하게 보이는 달은 예전 임차인 기록이 없어 <b>추정</b>한 달입니다. 아래 건물을 누르거나 오른쪽 위 <b>건물 선택</b>에서 고르면 그 건물만 볼 수 있습니다.</p></div></section>'+
     '<div class="bar"><div class="chips"><button type="button" class="chip'+(bid?'':' on')+'" data-go="trend">전체</button>'+blist().map(function(b){return '<button type="button" class="chip'+(bid===b.id?' on':'')+'" data-go="'+(bid===b.id?'trend':'trend-'+b.id)+'">'+esc(b.name)+'</button>'}).join("")+'</div><div class="tr-rng"><button type="button" class="btn sm'+(rg===6?' p':'')+'" data-act="tr-rng" data-i="6">최근 6개월</button><button type="button" class="btn sm'+(rg===6?'':' p')+'" data-act="tr-rng" data-i="12">최근 1년</button></div></div><div style="height:12px"></div>';
@@ -1529,7 +1536,7 @@ function viewTrend(bid){var rg=S.trRange||12,ms=trMonths(bid,rg===6?7:13),wn=fun
     '<div class="tr-row"><span class="tr-t">한 달 이자</span><b class="tr-n num">'+wn(L.int)+'</b><small>지난달보다</small>'+dd(L.int,P1.int,wn,true)+'</div>'+
     '<div class="tr-row"><span class="tr-t">평균 금리</span><b class="tr-n num">'+pc(L.rate)+'</b><small>지난달보다</small>'+dd(L.rate,P1.rate,pc,true)+'<small>'+(rg===6?'6개월 전보다':'1년 전보다')+'</small>'+dd(L.rate,F.rate,pc,true)+'</div></div>';
   h+='<div class="tr-grid">'+trCard(ms,"net","월 순수익",wn,{bar:true,col:"var(--teal)",full:true})+trCard(ms,"un","미납 합계",wn,{col:"var(--bad)",lowGood:true,bad:true,zero:true,full:true,endOnly:true})+trCard(ms,"dep","보증금 합계",ek,{col:"var(--accent)"})+sumC+'</div>';
-  try{h+='<div style="height:16px"></div>'+trReport(bid)}catch(e){}
+  h+='<div style="height:16px"></div><div class="card tr-go"><div><b>📝 '+(bid?esc(bname(bid))+' ':'')+'달마다 보고</b><span class="muted"> · 순수익·미납이 왜 바뀌었는지와 해결 방안을 글로 정리했습니다</span></div><a class="btn sm p" href="#report'+(bid?'-'+bid:'')+'">보고 보기 ›</a></div>';
   h+='<div style="height:16px"></div><div class="card"><div class="card-h"><h3>달마다 숫자</h3></div><div class="scroller"><table class="tbl"><thead><tr><th>달</th><th>보증금 합계</th><th>대출 잔액</th><th>평균 금리</th><th>미납 합계</th><th>월세+관리비</th><th>이자</th><th>'+(bid?'공과금':'공과금·종부세')+'</th><th>순수익</th></tr></thead><tbody>'+
     ms.slice().reverse().map(function(x){var v=x.v;return '<tr'+(x.cur?' class="cur"':'')+'><td>'+x.ym.replace("-","년 ")+'월'+(x.cur?' <small class="muted">(오늘)</small>':'')+(+v.est?' <small class="muted" title="그때 임차인 기록이 없어 지금 조건으로 추정한 호실 수">· 추정 '+v.est+'곳</small>':'')+'</td><td class="num">'+won(v.dep)+'</td><td class="num">'+won(v.loan)+'</td><td class="num">'+pc(v.rate)+'</td><td class="num'+(v.un>0?' pos':'')+'">'+won(v.un)+'</td><td class="num">'+won(v.inc)+'</td><td class="num">'+won(v.int)+'</td><td class="num">'+won(v.ex)+'</td><td class="num"><b class="'+(v.net<0?'pos':'')+'">'+won(v.net)+'</b></td></tr>'}).join("")+'</tbody></table></div>'+
     '<p class="note">계산 방법 — 보증금·월세+관리비: 그달 말일에 살고 있던 임차인 기준(재계약 기록과 나간 임차인 기록으로 그때 금액을 찾음, 자동 청구를 끈 호실의 월세+관리비는 Home 순수익처럼 뺌). 미납: 그달 말일까지 청구된 금액 − 그날까지 들어온 입금. 대출 잔액·금리·이자: 이자계산의 대출을 그달 말일 기준으로 계산(평균 금리는 잔액으로 가중 평균). 공과금·종부세는 지금 지출 탭 금액. 그달에 살던 임차인 기록이 없는 호실(나간 임차인 기록은 퇴실 3개월 뒤 지워짐)은 지금 임차인 조건으로 살고 있었다고 <b>추정</b>하고 표에 "추정 n곳"으로 표시합니다(그 호실의 예전 미납은 알 수 없어 빠짐). 지난달들은 달이 바뀐 뒤 앱을 처음 열 때 한 번 기록해 두고 그 뒤로는 바꾸지 않습니다. 그래서 나중에 호실 조건을 고치거나 입주·퇴실 처리를 해도 지난달 숫자는 그대로이고, 바뀐 내용은 이번 달부터 나타납니다(지난달 입금을 늦게 적어도 지난달 미납은 그대로).</p></div>';
@@ -1770,6 +1777,7 @@ function render(nav){
   else if(R.v==="loans")h+=viewLoans();
   else if(R.v==="cost")h+=viewCosts();
   else if(R.v==="trend")h+=viewTrend(R.id&&S.b[R.id]?R.id:"");
+  else if(R.v==="report")h+=viewReport(R.id&&S.b[R.id]?R.id:"");
   $("#view").innerHTML=h;setHubH();stHead();dateToText($("#view"));var bt=document.getElementById("boot");if(bt)bt.remove();
   document.querySelectorAll("[data-sk]").forEach(function(e){var k=e.getAttribute("data-sk");if(sc[k]!=null&&key===lastKey)e.scrollLeft=sc[k]});
   if((nav||!lastKey)&&key!==lastKey){if(R.ledger){var l=$("#ledger");if(l)setTimeout(function(){l.scrollIntoView({block:"start"});window.scrollBy(0,-120)},0)}else window.scrollTo(0,0)}

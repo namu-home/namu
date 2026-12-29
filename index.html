@@ -1465,7 +1465,7 @@ function trAnalyze(bid){var ms=trMonths(bid,13),A=ms[ms.length-3],B=ms[ms.length
 function chgReport(){var r=trAnalyze(""),P=r.P,N=r.N,QP=r.QP,QN=r.QN,am=+r.A.ym.slice(5),bm=+r.B.ym.slice(5);
   var sg=function(x,lowGood){return !x?'<span class="muted">변화 없음</span>':'<b class="'+((lowGood?x<0:x>0)?'up':'dn')+'">'+trMan(x)+'</b>'};
   var li=function(t,d,w,lowGood){return '<li><span>'+esc(t)+(w?' <small class="muted">'+esc(w)+'</small>':'')+'</span>'+sg(d,lowGood)+'</li>'};
-  var h='<div class="card sum-card chg-card"><div class="card-h"><h3>변화 보고<span class="sub">미납 '+am+'월 말 → '+bm+'월 말 · 순수익 '+bm+'월 말 → 지금</span></h3><a class="btn sm" href="#report">자세한 보고 ›</a></div>';
+  var h='<div class="card sum-card chg-card"><div class="card-h"><h3>변화 보고</h3><a class="btn sm" href="#report">자세한 보고 ›</a></div>';
   h+='<div class="chg-sec"><div class="chg-h"><b>미납 합계</b> <small class="muted">'+am+'월 말 → '+bm+'월 말</small> <span class="num">'+won(P.un)+' → '+won(N.un)+'</span> '+sg(N.un-P.un,true)+'</div>'+(r.uc.length?'<ul class="chg-l">'+r.uc.slice(0,5).map(function(x){return li(x.t,x.d,x.w,true)}).join("")+(r.uc.length>5?'<li class="muted">외 '+(r.uc.length-5)+'곳</li>':'')+'</ul>':'<p class="muted chg-n">호실별 미납 변화 없음</p>')+'</div>';
   h+='<div class="chg-sec"><div class="chg-h"><b>월 순수익</b> <small class="muted">'+bm+'월 말 → 지금</small> <span class="num">'+won(QP.net)+' → '+won(QN.net)+'</span> '+sg(QN.net-QP.net)+'</div>'+
     '<p class="chg-n muted">월세+관리비 '+trMan(QN.inc-QP.inc)+' · 이자 '+trMan(-(QN.int-QP.int))+' · 지출 '+trMan(-(QN.ex-QP.ex))+' <small>(순수익에 미친 영향)</small></p>'+

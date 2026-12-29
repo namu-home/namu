@@ -753,7 +753,7 @@ function expList(){return ulist().filter(function(u){return u.name}).map(functio
 /* Home·전체 현황 만기 개수 = 갱신/해지 안 고른 만기 3개월 안 호실 + 계약 해지 원하는 호실 */
 function expAlert(){return expList().filter(function(x){return x.todo}).concat(ulist().filter(function(u){return u.terminate&&u.name}).map(function(u){return {u:u}}))}
 function renderTabs(R){var n=expList().filter(function(x){return x.todo}).length;
-  var T=[["sum","Home"],["home","전체 현황"],["b","건물"]].concat(S.isOwner?[["bank","통장"]]:[]).concat([["expiry","만기 알림",n],["market","매물장"],["loans","이자계산"],["costs","지출"],["trend","추이"],["report","보고"]]);
+  var T=[["sum","Home"],["home","전체 현황"],["b","건물"],["expiry","만기 알림",n],["market","매물장"],["loans","이자계산"],["costs","지출"],["trend","추이"],["report","보고"]].concat(S.isOwner?[["bank","통장"]]:[]);
   var on={bank:"bank",report:"report",trend:"trend",cost:"costs",sum:"sum",home:"home",b:"b",u:"b",exp:"expiry",m:"market",loans:"loans"}[R.v];
   $("#tabs").innerHTML=T.map(function(t){return '<button type="button" class="tab'+(on===t[0]?" on":"")+'" data-go="'+(t[0]==="b"?"b-"+(curBid(R)||firstBid()):t[0])+'">'+t[1]+(t[2]?'<span class="cnt">'+t[2]+'</span>':"")+'</button>'}).join("")}
 function firstBid(){var b=blist()[0];return b?b.id:""}

@@ -449,7 +449,7 @@ input[type=date]::-webkit-datetime-edit{display:inline-flex;justify-content:cent
 .tr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.tr-grid .tr-c:nth-child(-n+2){grid-column:1/-1}@media (max-width:760px){.tr-grid{grid-template-columns:1fr}}
 .tr-c{padding:14px 16px}.tr-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin-bottom:6px}.tr-t{font-weight:700;color:var(--muted);font-size:13px}.tr-n{font-size:22px}.tr-d{font-size:12px}.tr-d.up{color:var(--teal)}.tr-d.dn{color:var(--bad)}.tr-svg{width:100%;height:auto;display:block}.tr-box{position:relative;touch-action:pan-y;cursor:crosshair}.tr-gl{position:absolute;top:22px;bottom:26px;width:0;border-left:1px dashed var(--muted);display:none;pointer-events:none}.tr-tip{position:absolute;top:0;transform:translateX(-50%);background:var(--fg);color:var(--bg);border-radius:8px;padding:6px 10px;font-size:12px;line-height:1.35;white-space:nowrap;display:none;pointer-events:none;box-shadow:var(--shadow);text-align:center;z-index:2}.tr-tip b{display:block;font-weight:600;opacity:.8;font-size:11px}.tr-tip span{font-size:14px;font-weight:700}.tr-tip small{display:block;opacity:.75}.tr-box.on .tr-tip,.tr-box.on .tr-gl{display:block}
 .tr-rng{display:inline-flex;gap:4px;margin-left:auto}.tr-sum .tr-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:10px 0}.tr-sum .tr-row+.tr-row{border-top:1px solid var(--line)}.tr-sum .tr-row small{color:var(--muted)}.tr-sub{font-size:12px;color:var(--muted)}
-.vac-a{margin-top:10px}.mo-box{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.mo-box.on{padding:10px 12px;border-radius:10px;background:var(--surface2)}.mo-ck{display:inline-flex;gap:6px;align-items:center;cursor:pointer;font-weight:600}.mo-pw input{min-width:180px}.vac-box{margin-top:10px;padding:10px 12px;border:1px solid var(--term-bg);border-radius:10px;background:var(--surface)}
+.vac-a{margin-top:10px}.tx-t .sel{min-width:0;padding:4px 6px}.tx-t td{white-space:nowrap}.tx-y{margin-top:12px}.mo-box{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.mo-box.on{padding:10px 12px;border-radius:10px;background:var(--surface2)}.mo-ck{display:inline-flex;gap:6px;align-items:center;cursor:pointer;font-weight:600}.mo-pw input{min-width:180px}.vac-box{margin-top:10px;padding:10px 12px;border:1px solid var(--term-bg);border-radius:10px;background:var(--surface)}
 .hug-sim{font-size:13px;background:var(--new-soft);border:1px solid var(--new-bg);border-radius:8px;padding:8px 10px;margin:0 0 10px;line-height:1.7}.tbl tr.hug-srow td{background:var(--new-soft)}.tbl tr.hug-lrow td{background:var(--surface2)}.cell.hd{width:118px}.sim-t{color:var(--new-bg);font-size:11px}.btn.t.on{background:var(--new-bg);color:var(--new-fg);border-color:var(--new-bg)}.sel.hs{min-width:84px;padding:3px 6px}.cell.hs{text-align:center;border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:3px 6px;width:130px}
 .hug-vac{font-size:12px;color:var(--warn);background:var(--warn-soft);border-radius:8px;padding:6px 10px;margin:0 0 10px}.tbl tr.hug-vrow td{background:var(--warn-soft)}.hug-m{margin-top:14px;border-top:1px solid var(--line2);padding-top:10px}.hug-m h4{margin:0 0 8px;font-size:14px;color:var(--accent-ink)}
 .hsum{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 16px;margin:2px 0 4px}.hsum h1{margin:0;font-size:24px;letter-spacing:-.04em}.hsum h1 small{font-size:13px;font-weight:600;color:var(--muted);margin-left:8px;letter-spacing:0}
@@ -797,7 +797,7 @@ function viewSum(){
   var all=ulist(),occ=all.filter(function(u){return u.name&&monthly(u)>0}),Y=TODAY.getFullYear(),M=TODAY.getMonth();
   var h='<div class="sum-head"><div><p class="sum-k">HOME</p><h2>'+TODAY.getFullYear()+'년 '+(M+1)+'월 '+TODAY.getDate()+'일 '+WD[TODAY.getDay()]+'요일</h2></div><a class="btn" href="#home">전체 현황 보기 ›</a></div>';
   /* 1. 핵심 지표 (간단하게) */
-  var tt=totals(all),exn=expAlert().length,spend=loanMonthly()+expMonthly()+jongYear()/12,net=tt.ia-spend;
+  var tt=totals(all),exn=expAlert().length,spend=loanMonthly()+expMonthly()+taxM(TODAY),net=tt.ia-spend;
   var man=function(x){return won(Math.round(x))};
   var tile=function(l,n,u,attr,cls){return '<'+(attr?'button type="button" '+attr:'div')+' class="stile'+(cls?" "+cls:"")+'"><span class="l">'+l+'</span><span class="n num">'+n+(u?'<small>'+u+'</small>':'')+'</span></'+(attr?'button':'div')+'>'};
   h+='<div class="stiles">'+tile("입주 세대",tt.occ+'<small> / '+tt.n+'</small>',"")+tile("보증금 합계",eokMan(tt.dep).replace(/억 ?/,'<small>억</small> ').replace(/만$/,''),"만원")+tile("월세 + 관리비",man(tt.ia/1e4),"만원")+
@@ -826,7 +826,7 @@ function viewSum(){
   var t4="";try{t4=chgReport()}catch(e){t4=""}
   h+='<div class="sum-grid"><div class="sum-col">'+t2+t4+'</div>'+t3+'</div>';
   /* 4. 건물 카드 */
-  h+='<div class="card-h" style="margin-top:6px"><h3>건물</h3></div><div class="bc-grid">'+blist().map(function(b){var us=ulist(b.id),t=totals(us),net=t.ia-loanMonthly(b.id)-expMonthly(b.id),ph=S.ph[b.id];if(ph===undefined)loadPhoto(b.id);
+  h+='<div class="card-h" style="margin-top:6px"><h3>건물</h3></div><div class="bc-grid">'+blist().map(function(b){var us=ulist(b.id),t=totals(us),net=t.ia-loanMonthly(b.id)-expMonthly(b.id)-taxM(TODAY,b.id),ph=S.ph[b.id];if(ph===undefined)loadPhoto(b.id);
     return '<a class="bc" href="#b-'+b.id+'"><span class="bc-ph">'+(ph&&ph.data?'<img src="'+ph.data+'" alt="">':'<img class="bc-thumb" src="./thumb.png" alt="">')+'</span><span class="bc-b"><b>'+esc(b.name)+'</b>'+
       '<span class="bc-r"><span>입주 <b class="num">'+t.occ+'/'+t.n+'</b></span><span>미납 <b class="num'+(t.un>0?" pos":"")+'">'+won(t.un)+'</b></span></span>'+
       '<span class="bc-r"><span>월 순수익 <b class="num'+(net<0?" pos":"")+'">'+won(net)+'</b></span></span></span></a>'}).join("")+'</div>';
@@ -891,7 +891,7 @@ function viewBld(id){var b=S.b[id];if(!b)return '<div class="card empty">건물�
    '<div class="kpi"><span class="l">보증금</span><span class="n num">'+man(t.dep/1e4)+'<small>만원</small></span><span class="s num">'+won(t.dep)+'</span></div>'+
    '<div class="kpi"><span class="l">월세 + 관리비</span><span class="n num">'+won(t.ia)+'</span><span class="s num">'+(t.na?'자동 청구 안 함 '+t.na+'곳 포함 시 '+won(t.ia+t.naAmt):'자동 청구 기준')+'</span></div>'+
    '<div class="kpi'+(t.un>0?" alert":"")+'"><span class="l">미납</span><span class="n num">'+won(t.un)+'</span><span class="s">'+(t.pre?'선납 '+won(-t.pre):'')+'</span></div>'+
-   (function(){var ex=expMonthly(id),sp=li+ex,net=t.ia-sp;return '<a class="kpi" href="#costs"><span class="l">한 달 지출</span><span class="n num">'+won(sp)+'</span><span class="s num">이자 '+won(li)+' · 공과금 등 '+won(ex)+'</span></a>'+
+   (function(){var ex=expMonthly(id)+taxM(TODAY,id),sp=li+ex,net=t.ia-sp;return '<a class="kpi" href="#costs"><span class="l">한 달 지출</span><span class="n num">'+won(sp)+'</span><span class="s num">이자 '+won(li)+' · 공과금 등 '+won(ex)+'</span></a>'+
      '<a class="kpi" href="#costs"><span class="l">월 순수익</span><span class="n num">'+won(net)+'</span><span class="s num">1년 '+won(net*12)+'</span></a>'})()+
    '</div></div></section><div style="height:16px"></div>';
   var ph=S.ph[id];if(ph===undefined)loadPhoto(id);
@@ -1095,7 +1095,7 @@ function curCols(){var c={buildings:{},units:{},ledgers:{},market:{},meta:{}};
   Object.keys(S.u).forEach(function(k){var d=Object.assign({},S.u[k]);delete d.id;c.units[k]=d});
   Object.keys(S.l).forEach(function(k){c.ledgers[k]={rows:S.l[k]}});
   Object.keys(S.m).forEach(function(k){var d=JSON.parse(JSON.stringify(S.m[k]));delete d.id;c.market[k]=d});
-  if(S.got.loans)c.meta.loans={rows:S.loans};if(S.got.hug&&S.hug)c.meta.hug=S.hug;if(S.got.dep&&S.dep.length)c.meta.departed={rows:S.dep};if(S.got.exp)c.meta.expenses={rows:S.exp.rows||[],jong:jongRows()};return c}
+  if(S.got.loans)c.meta.loans={rows:S.loans};if(S.got.hug&&S.hug)c.meta.hug=S.hug;if(S.got.dep&&S.dep.length)c.meta.departed={rows:S.dep};if(S.got.exp)c.meta.expenses={rows:S.exp.rows||[],jong:jongRows(),tax:S.exp.tax||[]};return c}
 var FL={name:"임차인",phone:"연락처",ho:"호수",type:"방 구조",deposit:"보증금",rent:"월세",mgmt:"관리비",payDay:"차임일",moveIn:"입주일",expiry:"계약 만기",term:"계약기간",carry:"이월 금액",limit:"미납 기준",memo:"비고",autoBill:"자동 청구",terminate:"계약 해지",termExpiry:"해지 종료일",newContract:"새 계약",moveInPlan:"입주 예정일",implied:"묵시적갱신 체크",price:"매매가",loan:"융자",rate:"이율",addr:"소재지",comp:"세대 현황",footer:"하단 문구",rows:"내용",hugAppr:"감정평가액",hugPrelim:"예비 감정평가",hugMulti:"다세대 계산",hugRefUnit:"기준 호실",hugRefPrice:"기준 호실 감정평가금액",area:"전용면적",next:"새 임차인",prevTenants:"나간 임차인",pub:"공시가격",hugPub:"공시가격",hugMort:"근저당권 합계"};
 function ulabel(id,cols){var u=(cols.units[id])||S.u[id]||{};return bname(u.bid)+" "+(u.ho||id)+(u.name?" "+u.name:"")}
 function ledUnpaid(rows,uid,cols){var u=cols.units[uid]||S.u[uid]||{};return (+u.carry||0)+(rows||[]).reduce(function(s,r){return s+rowUnpaid(r)},0)}
@@ -1438,7 +1438,7 @@ function trAt(E,bid){var es=fd(E),ten=[],cov={},later=[];
   var R={dep:0,inc:0,un:0,loan:0,int:0,rate:0};
   ten.forEach(function(t){R.dep+=t.dep;R.inc+=t.inc;var x=trUn(t.L,t.carry,es);if(x>0)R.un+=x});
   var T0=TODAY,rw=0;TODAY=E;try{S.loans.forEach(function(l){if(bid&&l.bid!==bid)return;if(l.loanDate&&l.loanDate>es)return;var c=loanCalc(l);R.loan+=c.bal||0;R.int+=c.int||0;rw+=(c.bal||0)*(c.cur!=null?c.cur:rateAt(l,es))})}finally{TODAY=T0}
-  R.rate=R.loan?rw/R.loan:0;R.est=est;R.ex=bid?expMonthly(bid):expMonthly()+jongYear()/12;R.net=R.inc-R.int-R.ex;
+  R.rate=R.loan?rw/R.loan:0;R.est=est;R.ex=bid?expMonthly(bid)+taxM(E,bid):expMonthly()+taxM(E);R.net=R.inc-R.int-R.ex;
   Object.keys(R).forEach(function(k){R[k]=k==="rate"?Math.round(R[k]*1e6)/1e6:Math.round(R[k])});return R}
 function trSaved(ym,bid){var t=(S.trend||{})[ym];if(!t)return null;return bid?((t.b||{})[bid]||null):t}
 function trMonths(bid,cnt){var out=[],N=(cnt||13)-1;for(var i=N;i>=0;i--){var d=new Date(TODAY.getFullYear(),TODAY.getMonth()-i,1),ym=ymOf(d),E=i?new Date(d.getFullYear(),d.getMonth()+1,0):TODAY,sv=i?trSaved(ym,bid):null;
@@ -1500,6 +1500,7 @@ function trReport(bid){var r=trAnalyze(bid),P=r.P,N=r.N,ms=r.ms.filter(function(
   var hiR=ls.filter(function(o){return (o.c.cur||rateAt(o.l,fd(TODAY)))>=N.rate+.005}).sort(function(a,b){return (b.c.cur||0)-(a.c.cur||0)});if(hiR.length)fix.push('<b>금리가 평균보다 높은 대출</b>: '+hiR.slice(0,3).map(function(o){return esc((o.l.label||bname(o.l.bid))+(o.l.bank?' '+o.l.bank:''))+' '+pc(o.c.cur||rateAt(o.l,fd(TODAY)))+'(잔액 '+E(o.c.bal)+')'}).join(', ')+'. 다른 은행 금리와 비교해 대환이나 금리 인하 요구를 검토해 보세요. 여유 자금이 있으면 이 대출부터 갚는 것이 이자를 가장 많이 줄입니다.');
   var due=ls.filter(function(o){var d=pd(o.l.due);return d&&(d-TODAY)/864e5<=183&&d>=TODAY});if(due.length)fix.push('<b>6개월 안에 만기인 대출 '+due.length+'건</b>('+due.map(function(o){return esc(o.l.label||bname(o.l.bid))+' '+o.l.due}).join(', ')+'): 만기 연장이나 상환 계획을 은행과 미리 상의하세요.');
   var off=occ.filter(function(u){return u.autoBill===false&&monthly(u)>0});if(off.length)fix.push('<b>자동 청구를 끈 호실 '+off.length+'곳</b>: 월세+관리비 '+W(off.reduce(function(s,u){return s+monthly(u)},0))+'이 순수익에 빠져 있습니다. 실제로 받는 돈이면 자동 청구를 켜야 순수익이 맞게 나옵니다.');
+  try{var cm=mIdx(TODAY),txm=taxGroups().filter(function(o){return o.last&&o.end!==Infinity&&o.end<=cm&&(!bid||o.bid===bid)});if(txm.length)fix.push('<b>세금 납부 기록이 끊긴 것</b>('+txm.map(function(o){return esc(taxName(o.kind)+(o.bid?' '+bname(o.bid):''))}).join(', ')+'): 지출 탭 <b>세금 납부 기록</b>에 올해 낸 금액을 적어야 순수익에 세금이 들어갑니다.')}catch(e){}
   if(N.net<0)fix.push('<b>순수익이 적자</b>입니다: 이자 비중이 큰 대출부터 금리 조정·일부 상환을 검토하고, 공실을 먼저 채우는 것이 가장 효과가 큽니다.');
   if(!fix.length)fix.push('지금은 눈에 띄는 문제가 없습니다. 지금처럼 매달 미납과 만기를 확인하세요.');
   return '<div class="card tr-rep"><div class="card-h"><h3>'+(bid?esc(bname(bid))+' ':'')+'보고<span class="sub">순수익 '+bm+'월 말 → 지금 · 미납 '+am+'월 말 → '+bm+'월 말</span></h3></div>'+
@@ -1552,7 +1553,7 @@ function viewTrend(bid){var rg=S.trRange||12,ms=trMonths(bid,rg===6?7:13),wn=fun
   setTimeout(trendSnap,300);return h}
 
 function jongYear(){return jongRows().reduce(function(s,r){return s+(+r.amount||0)},0)}
-function saveExp(){var d={rows:(S.exp.rows||[]).slice(),jong:jongRows()};save("meta/expenses",function(){return S.db.doc("meta/expenses").set(d)})}
+function saveExp(){var d={rows:(S.exp.rows||[]).slice(),jong:jongRows()};if(Array.isArray(S.exp.tax))d.tax=S.exp.tax.slice();save("meta/expenses",function(){return S.db.doc("meta/expenses").set(d)})}
 var EX_NAMES=["수도세","공동전기","인터넷·TV","재산세","청소비","승강기 유지보수","소방 점검","화재보험","정화조","수선비"];
 function expCard(id){var ro=S.canWrite?"":" readonly",rs=[];(S.exp.rows||[]).forEach(function(r,i){if(r.bid===id)rs.push({r:r,i:i})});var mt=0;
   var tot=0;rs.forEach(function(o){tot+=expM(o.r)});
@@ -1568,10 +1569,42 @@ function expCard(id){var ro=S.canWrite?"":" readonly",rs=[];(S.exp.rows||[]).for
     '</tbody><tfoot><tr><td colspan="3">합계</td><td class="num">한 달 '+won(mt)+'</td><td class="num">1년 '+won(mt*12)+'</td><td></td></tr></tfoot></table></div>'+
     '<p class="note">재산세처럼 1년에 한 번(또는 나눠서) 내는 돈은 1년 금액을 적고 주기를 <b>1년에 한 번</b>으로 고르면 한 달 금액으로 나눠 계산합니다. 매달 금액이 달라지는 수도세·전기는 평소 금액을 적어 두세요.</p></div>';
   return h}
-function jongCard(){var ro=S.canWrite?"":" readonly",js=jongRows(),y=jongYear();
-  return '<div class="card" id="jong"><div class="card-h"><h3>종합부동산세<span class="sub">1년에 내는 금액</span></h3></div><div class="scroller"><table class="tbl edit"><thead><tr><th>구분</th><th>1년 금액 (원)</th><th>한 달로 치면</th><th>메모</th></tr></thead><tbody>'+
-    js.map(function(r,i){return '<tr><td><input class="cell" data-jg="'+i+'|label" value="'+esc(r.label)+'" placeholder="종부세 '+(i+1)+' (예: 명의자)"'+ro+'></td><td><input class="cell w" inputmode="numeric" data-jg="'+i+'|amount" value="'+(+r.amount?won(r.amount):"")+'"'+ro+'></td><td class="num">'+won((+r.amount||0)/12)+'</td><td><input class="cell memo-c" data-jg="'+i+'|memo" value="'+esc(r.memo||"")+'" placeholder="메모"'+ro+'></td></tr>'}).join("")+
-    '</tbody><tfoot><tr><td>합계</td><td class="num">'+won(y)+'</td><td class="num">'+won(y/12)+'</td><td></td></tr></tfoot></table></div><p class="note">지출 정리의 순수익 계산에 한 달 금액(1년 ÷ 12)으로 들어갑니다.</p></div>'}
+/* ---------- 세금 납부 기록 (종부세·재산세): 낸 달부터 다음 납부 전까지(최대 12개월) 금액 ÷ 12를 매달 지출에 ---------- */
+var TAXK=[["jong","종합부동산세"],["propB","재산세 (건물·7월)"],["propL","재산세 (토지·9월)"],["etc","기타 세금"]];
+function taxName(k){var x=TAXK.filter(function(t){return t[0]===k})[0];return x?x[1]:"세금"}
+function taxRows(){return (S.exp.tax||[]).filter(function(r){return r&&r.id})}
+function mIdx(ds){var d=typeof ds==="string"?pd(ds):ds;return d?d.getFullYear()*12+d.getMonth():null}
+/* 같은 세금(종류·건물·귀속 연도)끼리 묶어 합계, 첫 납부 달부터 다음 해 같은 세금 첫 납부 전 달까지(최대 12개월) */
+function taxGroups(){var g={};taxRows().forEach(function(r){if(!(+r.amount>0)||!pd(r.date))return;var k=(r.kind||"etc")+"|"+(r.bid||"")+"|"+(r.year||r.date.slice(0,4));var o=g[k]||(g[k]={key:k,kind:r.kind||"etc",bid:r.bid||"",year:+(r.year||r.date.slice(0,4)),total:0,start:null,rows:[]});o.total+=+r.amount;o.rows.push(r);var i=mIdx(r.date);if(o.start==null||i<o.start)o.start=i});
+  var L=Object.keys(g).map(function(k){return g[k]}),fam={};L.forEach(function(o){(fam[o.kind+"|"+o.bid]=fam[o.kind+"|"+o.bid]||[]).push(o)});
+  Object.keys(fam).forEach(function(f){var a=fam[f].sort(function(x,y){return x.start-y.start});a.forEach(function(o,i){o.end=Math.min(o.start+12,i+1<a.length?a[i+1].start:Infinity);o.last=i===a.length-1})});return L}
+function idxLabel(i){var y=Math.floor(i/12),m=i%12+1;return String(y).slice(2)+"."+("0"+m).slice(-2)}
+/* bid 없이 = 전체, "" = 건물 없는(명의 전체) 세금만, 건물 id = 그 건물 세금 */
+function taxM(E,bid){var i=mIdx(E||TODAY);return taxGroups().filter(function(o){return (bid===undefined||o.bid===bid)&&i>=o.start&&i<o.end}).reduce(function(s,o){return s+o.total/12},0)}
+function taxMigrate(){if(!S.canWrite||!S.got.exp||Array.isArray(S.exp.tax))return;var y=TODAY.getFullYear();
+  S.exp.tax=jongRows().filter(function(r){return +r.amount>0}).map(function(r,i){return {id:"tx"+Date.now().toString(36)+i,kind:"jong",bid:"",year:y,date:y+"-12-01",amount:+r.amount,inst:"",memo:[r.label,r.memo].filter(Boolean).join(" · ")}});saveExp()}
+function taxCard(){var ro=S.canWrite?"":" readonly",dis=S.canWrite?"":" disabled",G=taxGroups(),gk={};G.forEach(function(o){gk[o.key]=o});var cur=mIdx(TODAY);
+  var rs=taxRows().slice().sort(function(a,b){return (+(b.year||0))-(+(a.year||0))||(a.kind||"").localeCompare(b.kind||"")||(a.bid||"").localeCompare(b.bid||"")||(a.inst||"").localeCompare(b.inst||"")||(a.date||"").localeCompare(b.date||"")});
+  var bo=function(v){return '<option value="">전체 (건물 없음)</option>'+blist().map(function(b){return '<option value="'+b.id+'"'+(v===b.id?' selected':'')+'>'+esc(b.name)+'</option>'}).join("")};
+  var seen={};
+  var body=rs.map(function(r){var k=(r.kind||"etc")+"|"+(r.bid||"")+"|"+(r.year||String(r.date||"").slice(0,4)),o=gk[k],first=!seen[k];seen[k]=1;var id=r.id;
+    var per=o&&first?'<b class="num">'+won(Math.round(o.total/12))+'</b><br><small class="muted">'+idxLabel(o.start)+' ~ '+idxLabel(Math.min(o.end,o.start+12)-1)+(o.rows.length>1?' · 분납 합계 '+won(o.total):'')+(o.end===Infinity||o.end>cur?'':' · 끝남')+(o.start<=cur&&cur<o.end?' <span class="tag renew">지금 반영</span>':'')+'</small>':(o?'<small class="muted">위 합계에 포함</small>':'');
+    return '<tr><td><input class="cell" inputmode="numeric" data-tx="'+id+'|year" value="'+esc(r.year||"")+'" style="width:64px"'+ro+'></td>'+
+      '<td><select class="sel" data-tx="'+id+'|kind"'+dis+'>'+TAXK.map(function(t){return '<option value="'+t[0]+'"'+(r.kind===t[0]?' selected':'')+'>'+t[1]+'</option>'}).join("")+'</select></td>'+
+      '<td><select class="sel" data-tx="'+id+'|bid"'+dis+'>'+bo(r.bid||"")+'</select></td>'+
+      '<td><select class="sel" data-tx="'+id+'|inst"'+dis+'><option value="">한 번에</option><option value="1"'+(r.inst==="1"?' selected':'')+'>분납 1차</option><option value="2"'+(r.inst==="2"?' selected':'')+'>분납 2차</option></select></td>'+
+      '<td><input class="cell" type="date" data-tx="'+id+'|date" value="'+esc(r.date||"")+'"'+ro+'></td>'+
+      '<td><input class="cell w" inputmode="numeric" data-tx="'+id+'|amount" value="'+(+r.amount?won(r.amount):"")+'"'+ro+'></td>'+
+      '<td>'+per+'</td><td><input class="cell memo-c" data-tx="'+id+'|memo" value="'+esc(r.memo||"")+'" placeholder="메모"'+ro+'></td>'+
+      '<td>'+(S.canWrite?(r.inst==="1"?'<button type="button" class="btn sm" data-act="tx-inst2" data-i="'+id+'" title="같은 세금의 분납 2차 줄 추가">+ 2차</button> ':'')+'<button type="button" class="btn sm ghost danger" data-act="tx-del" data-i="'+id+'" data-confirm="삭제?" aria-label="삭제">✕</button>':'')+'</td></tr>'}).join("");
+  /* 연도별 합계 */
+  var yr={};G.forEach(function(o){yr[o.year]=yr[o.year]||{t:0,k:{}};yr[o.year].t+=o.total;yr[o.year].k[o.kind]=(yr[o.year].k[o.kind]||0)+o.total});var ys=Object.keys(yr).sort().reverse();
+  var ysum=ys.length?'<div class="scroller"><table class="tbl tx-y"><thead><tr><th>연도</th>'+TAXK.map(function(t){return '<th>'+t[1]+'</th>'}).join("")+'<th>합계</th><th>작년보다</th></tr></thead><tbody>'+ys.map(function(y,i){var p=yr[ys[i+1]],d=p?yr[y].t-p.t:null;return '<tr><td>'+y+'년</td>'+TAXK.map(function(t){return '<td class="num">'+(yr[y].k[t[0]]?won(yr[y].k[t[0]]):'<span class="muted">-</span>')+'</td>'}).join("")+'<td class="num"><b>'+won(yr[y].t)+'</b></td><td class="num">'+(d==null?'<span class="muted">-</span>':'<span class="'+(d>0?'pos':'')+'">'+(d>0?'▲ ':d<0?'▼ ':'')+won(Math.abs(d))+'</span>')+'</td></tr>'}).join("")+'</tbody></table></div>':'';
+  var miss=G.filter(function(o){return o.last&&o.end!==Infinity&&o.end<=cur});
+  return '<div class="card" id="jong"><div class="card-h"><h3>세금 납부 기록<span class="sub">종부세 · 재산세 — 낸 달부터 다음 납부 전까지(최대 12개월) 금액 ÷ 12를 매달 지출에 넣습니다</span></h3>'+(S.canWrite?'<button type="button" class="btn sm p" data-act="tx-add">+ 납부 추가</button>':'')+'</div>'+
+    (miss.length?'<p class="pos" style="margin:0 0 8px">⚠ 다음 납부 기록이 없어 지금 세금 0원으로 계산 중: '+miss.map(function(o){return esc(taxName(o.kind)+(o.bid?' '+bname(o.bid):''))+' ('+o.year+'년분 이후)'}).join(', ')+'</p>':'')+
+    (rs.length?'<div class="scroller"><table class="tbl edit tx-t"><thead><tr><th>귀속 연도</th><th>세금</th><th>건물</th><th>납부</th><th>납부일</th><th>금액 (원)</th><th>한 달로 치면 · 반영 기간</th><th>메모</th><th></th></tr></thead><tbody>'+body+'</tbody></table></div>':'<div class="empty">아직 납부 기록이 없습니다. <b>+ 납부 추가</b>로 고지서 금액과 납부일을 적으세요.</div>')+
+    ysum+'<p class="note">같은 해 같은 세금을 나눠 낸 경우(분납) <b>분납 1차·2차</b>로 적으면 두 금액을 합쳐 <b>1차 납부한 달부터</b> 12개월에 나눠 넣습니다(1차 줄의 <b>+ 2차</b> 버튼). 다음 해 같은 세금을 내면 그달부터 새 금액으로 바뀌고, 이미 지난 달 순수익은 그대로입니다. 재산세를 건물마다 적으면 건물별 순수익에도 들어갑니다.</p></div>'}
 /* ---------- 이자계산 ---------- */
 /* 입력 중인 줄이 다른 건물 묶음으로 바로 옮겨가지 않게, 묶음을 잠가 둠(S.lfz). 줄을 다 채우고 그 줄에서 나가면 옮겨짐 */
 /* 만기일(due): 남은 원금이 있으면 그날 한 번에 갚음 */
@@ -1753,18 +1786,18 @@ function rateRowHtml(l,i){var ro=S.canWrite?"":" readonly",rs=(l.rates||[]);
 /* ---------- 지출 (이자 · 공과금 · 종부세 정리) ---------- */
 function viewCosts(){var all=ulist(),t=totals(all);
   var h='<section class="hero"><div class="hero-body"><p class="eyebrow">COST · 지출</p><h1>지출</h1><p class="lead">건물마다 나가는 이자와 공과금·관리 비용, 종부세를 한곳에 모아 한 달 지출과 순수익을 계산합니다. 이자는 <a href="#loans"><b>이자계산</b></a>에 적은 대출에서 자동으로 가져옵니다.</p></div></section><div style="height:16px"></div>';
-  var S2={inc:0,int:0,ex:0,pay:0},rows2=blist().map(function(b){var tt=totals(ulist(b.id)),inc=tt.ia,it=loanMonthly(b.id),py=loanPay(b.id),ex=expMonthly(b.id);S2.inc+=inc;S2.int+=it;S2.pay+=py;S2.ex+=ex;
+  var S2={inc:0,int:0,ex:0,pay:0},rows2=blist().map(function(b){var tt=totals(ulist(b.id)),inc=tt.ia,it=loanMonthly(b.id),py=loanPay(b.id),ex=expMonthly(b.id)+taxM(TODAY,b.id);S2.inc+=inc;S2.int+=it;S2.pay+=py;S2.ex+=ex;
     return '<tr><td class="l"><a href="#cost-'+b.id+'" data-jump="cost-'+b.id+'">'+esc(b.name)+'</a></td><td class="num">'+won(inc)+'</td><td class="num">'+won(it)+'</td><td class="num">'+won(ex)+'</td><td class="num"><b>'+won(it+ex)+'</b></td><td class="num"><b class="'+(inc-it-ex<0?"pos":"")+'">'+won(inc-it-ex)+'</b></td><td class="num">'+won(py)+'</td><td class="num">'+won(inc-py-ex)+'</td></tr>'}).join("");
-  var ei=loanMonthly("etc"),ep=loanPay("etc"),jm=jongYear()/12;S2.int+=ei;S2.pay+=ep;S2.ex+=jm;
+  var ei=loanMonthly("etc"),ep=loanPay("etc"),jm=taxM(TODAY,"");S2.int+=ei;S2.pay+=ep;S2.ex+=jm;
   if(ei||ep)rows2+='<tr><td class="l">기타 대출</td><td class="num">0</td><td class="num">'+won(ei)+'</td><td class="num">0</td><td class="num"><b>'+won(ei)+'</b></td><td class="num">'+won(-ei)+'</td><td class="num">'+won(ep)+'</td><td class="num">'+won(-ep)+'</td></tr>';
-  rows2+='<tr><td class="l"><a href="#jong" data-jump="jong">종부세</a> <small class="muted">(1년 ÷ 12)</small></td><td class="num">0</td><td class="num">0</td><td class="num">'+won(jm)+'</td><td class="num"><b>'+won(jm)+'</b></td><td class="num">'+won(-jm)+'</td><td class="num">0</td><td class="num">'+won(-jm)+'</td></tr>';
+  rows2+='<tr><td class="l"><a href="#jong" data-jump="jong">세금</a> <small class="muted">(건물 없는 종부세 등)</small></td><td class="num">0</td><td class="num">0</td><td class="num">'+won(jm)+'</td><td class="num"><b>'+won(jm)+'</b></td><td class="num">'+won(-jm)+'</td><td class="num">0</td><td class="num">'+won(-jm)+'</td></tr>';
   var sp=S2.int+S2.ex,net=S2.inc-sp,cash=S2.inc-S2.pay-S2.ex;
   h+='<div class="card"><div class="card-h"><h3>한 달 지출 정리</h3></div><div class="scroller"><table class="tbl"><thead><tr><th class="l">건물</th><th>월세 + 관리비<br><small>(자동 청구 기준)</small></th><th>이자</th><th>공과금 · 세금</th><th>지출 합계<br><small>(이자 + 공과금)</small></th><th>순수익<br><small>(수입 − 지출)</small></th><th>월 상환액<br><small>(원금 포함)</small></th><th>통장에 남는 돈<br><small>(수입 − 상환액 − 공과금)</small></th></tr></thead><tbody>'+rows2+
     '</tbody><tfoot><tr><td class="l">합계</td><td class="num">'+won(S2.inc)+'</td><td class="num">'+won(S2.int)+'</td><td class="num">'+won(S2.ex)+'</td><td class="num">'+won(sp)+'</td><td class="num">'+won(net)+'</td><td class="num">'+won(S2.pay)+'</td><td class="num">'+won(cash)+'</td></tr></tfoot></table></div>'+
    '<div class="yield"><div class="sbox"><span class="l">월세 + 관리비</span><span class="n num">'+won(S2.inc)+'</span></div><div class="sbox"><span class="l">한 달 지출 합계</span><span class="n num">'+won(sp)+'</span></div><div class="sbox'+(net<0?" bad":" good")+'"><span class="l">순수익 (한 달)</span><span class="n num">'+won(net)+'</span></div><div class="sbox"><span class="l">순수익 (1년)</span><span class="n num">'+won(net*12)+'</span></div></div></div>';
   h+='<datalist id="ex-names">'+EX_NAMES.map(function(n){return '<option value="'+n+'">'}).join("")+'</datalist>';
   h+='<div class="card-h" style="margin-top:6px"><h3>건물별 공과금 · 관리 비용</h3></div>'+blist().map(function(b){return expCard(b.id)}).join("");
-  h+=jongCard();
+  h+=taxCard();
   return h}
 
 /* ---------- 그리기 ---------- */
@@ -1847,6 +1880,7 @@ document.addEventListener("change",function(e){var t=e.target,a;
     x9[f9]=f9==="rate"?(t.value===""?"":toNum(t.value)/100):t.value;rs9[j9]=x9;l9.rates=rs9;S.loans[i9]=l9;saveLoans();sched();return}
   if((a=t.getAttribute("data-ex"))){var q5=a.split("|"),i5=+q5[0],f5=q5[1];S.exp.rows=(S.exp.rows||[]).slice();var er=Object.assign({},S.exp.rows[i5]);
     er[f5]=f5==="amount"?toNum(t.value):t.value;S.exp.rows[i5]=er;saveExp();sched();return}
+  if((a=t.getAttribute("data-tx"))){var qt=a.split("|"),tr=(S.exp.tax||[]).filter(function(r){return r.id===qt[0]})[0];if(tr){var vv=t.value;if(qt[1]==="amount")vv=toNum(vv);if(qt[1]==="year")vv=+toNum(vv)||"";tr[qt[1]]=vv;if(qt[1]==="date"&&!tr.year&&vv)tr.year=+vv.slice(0,4);saveExp();sched()}return}
   if((a=t.getAttribute("data-jg"))){var q6=a.split("|"),i6=+q6[0],f6=q6[1];var jr=jongRows();jr[i6][f6]=f6==="amount"?toNum(t.value):t.value;S.exp.jong=jr;saveExp();sched();return}
 });
 document.addEventListener("focusout",function(e){var tr=e.target.closest&&e.target.closest("tr[data-lrow]");if(!tr)return;var i=+tr.getAttribute("data-lrow");
@@ -1981,6 +2015,9 @@ document.addEventListener("click",function(e){
   else if(act==="hug-sim"){var sb2=S.hugSim[bid];S.hugSim[bid]=sb2&&sb2.on?{on:false,u:{}}:{on:true,u:{}};render()}
   else if(act==="hug-sim-reset"){if(S.hugSim[bid])S.hugSim[bid].u={};render()}
   else if(act==="hug-view"){S.hugView[bid]=el.getAttribute("data-v");render()}
+  else if(act==="tx-add"){var ty=TODAY.getFullYear();S.exp.tax=(S.exp.tax||[]).concat([{id:"tx"+Date.now().toString(36),kind:"jong",bid:"",year:ty,date:fd(TODAY),amount:0,inst:"",memo:""}]);saveExp();render()}
+  else if(act==="tx-inst2"){var t1=(S.exp.tax||[]).filter(function(r){return r.id===el.getAttribute("data-i")})[0];if(t1){var d2=pd(t1.date);S.exp.tax=S.exp.tax.concat([{id:"tx"+Date.now().toString(36),kind:t1.kind,bid:t1.bid||"",year:t1.year,date:d2?fd(addMonths(d2,6)):"",amount:0,inst:"2",memo:""}]);saveExp();render()}}
+  else if(act==="tx-del"){var tid=el.getAttribute("data-i");S.exp.tax=(S.exp.tax||[]).filter(function(r){return r.id!==tid});saveExp();render()}
   else if(act==="ex-add"){S.exp.rows=(S.exp.rows||[]).concat([{bid:bid,name:"",amount:0,cycle:"m",memo:""}]);saveExp();render()}
   else if(act==="ex-preset"){S.exp.rows=(S.exp.rows||[]).concat([["수도세","m"],["공동전기","m"],["인터넷·TV","m"],["재산세","y"]].map(function(x){return {bid:bid,name:x[0],amount:0,cycle:x[1],memo:""}}));saveExp();render()}
   else if(act==="ex-del"){S.exp.rows=(S.exp.rows||[]).slice();S.exp.rows.splice(i,1);saveExp();render()}
@@ -2044,7 +2081,7 @@ Promise.all([window.claude&&window.claude.use?window.claude.use("db"):Promise.re
     sched()},function(){});
   db.doc("meta/hug").onSnapshot(function(d){S.hug=d.exists?d.data():null;S.got.hug=1;sched()},function(){});
   db.doc("meta/trend").onSnapshot(function(d){S.trend=d.exists?(d.data().m||{}):{};S.got.trend=1;sched()},function(){});
-  db.doc("meta/expenses").onSnapshot(function(d){var x=d.exists?d.data():{};S.exp={rows:(x.rows||[]).slice(),jong:(x.jong||[]).slice()};S.got.exp=1;sched()},function(){});
+  db.doc("meta/expenses").onSnapshot(function(d){var x=d.exists?d.data():{};S.exp={rows:(x.rows||[]).slice(),jong:(x.jong||[]).slice()};if(Array.isArray(x.tax))S.exp.tax=x.tax.slice();S.got.exp=1;setTimeout(taxMigrate,500);sched()},function(){});
 });
 })();
 </script>

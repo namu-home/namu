@@ -36,6 +36,10 @@
 - `access/{email}`: `{role: "edit" | "view", at}` 승인 목록 (관리자만 쓰기)
 - `meta/backup`: `{at, by}` 마지막 백업 시각. 머리글 **⤓ 백업** 버튼(관리자만)이 30일 지나면 진하게 바뀜
 
+## 예전 버전 화면 막기 (2026-12-30)
+
+2026-12-30 지출(meta/expenses)의 세금 납부 기록·달별 금액이 사라진 일이 있었음 — 업데이트 전 열어 둔 예전 버전 화면(세금 기록을 모르는 saveExp)이 지출 문서를 통째로 덮어쓴 것으로 봄. 대책: (1) `APPV`(sw CACHE 숫자와 같게 올릴 것) + `meta/appver` {v}: 새 버전이 열리면 v를 올리고, 그보다 낮은 화면은 `S.stale` → save()가 저장을 멈추고 빨간 띠 "⟳ 새로고침"(`staleBar`). **sw CACHE 숫자를 올릴 때 APPV도 같이 올림.** (2) 규칙 `keepsTax`: meta/expenses에 tax가 있으면 tax 없는 쓰기는 거절. (3) 가져오기 목록에 항목별 체크(`IM.skip`, 모두 체크/모두 빼기) — 지출만 골라 되돌릴 수 있음.
+
 ## 백업
 
 머리글 ⤓ 백업 = 관리 → 백업 파일 내려받기: buildings·units·ledgers·market·meta(loans·expenses·hug·departed)·photos(+관리자면 private/bank 통장 잔액)를 `NAMU_backup_YYYY-MM-DD_HHMM.json` `{id, at, cols}`로 받음. 가져오기는 사진까지 되돌림(사진은 파일에 없어도 지우지 않음).

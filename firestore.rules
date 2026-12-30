@@ -5,6 +5,10 @@ service cloud.firestore {
     function isOwner() { return signedIn() && request.auth.token.email == 'matht2353@gmail.com'; }
     function accessDoc() { return /databases/$(database)/documents/access/$(request.auth.token.email); }
     function member() { return signedIn() && exists(accessDoc()); }
+    // 예전 버전 화면이 지출의 세금 납부 기록(tax)을 모르고 통째로 덮어쓰지 못하게 (2026-12-30)
+    function keepsTax(col, docId) {
+      return !(col == 'meta' && docId == 'expenses' && resource != null && ('tax' in resource.data) && !('tax' in request.resource.data));
+    }
     function canEdit() { return isOwner() || (member() && get(accessDoc()).data.role == 'edit'); }
 
     match /access/{email} {
@@ -16,7 +20,7 @@ service cloud.firestore {
     }
     match /{col}/{docId} {
       allow read: if col != 'access' && col != 'private' && (isOwner() || member());
-      allow write: if col != 'access' && col != 'private' && canEdit();
+      allow write: if col != 'access' && col != 'private' && canEdit() && keepsTax(col, docId);
     }
   }
 }

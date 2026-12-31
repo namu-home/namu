@@ -691,7 +691,7 @@ var queue={},busy=0;
 function setSync(k,t){var e=$("#sync");e.className="sync "+k;e.lastChild.textContent=t}
 /* 앱 버전 지킴이: 화면을 오래 열어 둔 예전 버전이 새 칸(세금 기록·달별 금액 등)을 모르고 덮어쓰지 않게.
    새 버전이 meta/appver를 올리면, 그보다 낮은 버전 화면은 저장을 멈추고 새로고침을 안내 (2026-12-30) */
-var APPV=133;
+var APPV=134;
 function staleBar(){if(document.getElementById("stale-bar"))return;var d=document.createElement("div");d.id="stale-bar";d.className="stale-bar";d.innerHTML='⚠ 앱이 새 버전으로 바뀌었습니다. 예전 화면에서 저장하면 다른 내용이 지워질 수 있어 저장을 멈췄습니다. <button type="button" class="btn sm p" onclick="location.reload()">⟳ 새로고침</button>';document.body.appendChild(d)}
 function save(path,fn){
   if(S.stale){staleBar();toast("앱이 새 버전으로 바뀌어 저장하지 않았습니다. 새로고침해 주세요.",6000);return}
@@ -1627,7 +1627,7 @@ function exImport(d){if(d&&d.kind==="namu-tax"&&Array.isArray(d.items))return ta
     var r=k<0?{bid:it.bid,name:it.name,amount:0,cycle:"v",memo:"",mon:{}}:Object.assign({},rows[k]);if(k<0)nAdd++;r.cycle="v";r.mon=Object.assign({},r.mon||{});
     Object.keys(it.mon||{}).forEach(function(ym){if(r.mon[ym]!=null&&r.mon[ym]!==""){nSkip++;return}r.mon[ym]=+it.mon[ym]||0;nFill++});
     if(it.memo&&String(r.memo||"").indexOf(it.memo)<0)r.memo=(r.memo?r.memo+" · ":"")+it.memo;if(k<0)rows.push(r);else rows[k]=r;nb++});
-  S.exp.rows=rows;saveExp();render();toast("📥 "+nb+"개 건물 · "+nFill+"달 채움"+(nAdd?" · 새 항목 "+nAdd+"개":"")+(nSkip?" · 이미 적힌 "+nSkip+"달은 그대로":"")+(miss.length?" · 없는 건물 "+miss.length+"개 건너뜀":""),7000)}
+  S.exp.rows=rows;saveExp();render();toast("📥 "+nb+"개 항목 · "+nFill+"달 채움"+(nAdd?" · 새 항목 "+nAdd+"개":"")+(nSkip?" · 이미 적힌 "+nSkip+"달은 그대로":"")+(miss.length?" · 없는 건물 "+miss.length+"개 건너뜀":""),7000)}
 function saveExp(){var d={rows:(S.exp.rows||[]).slice(),jong:jongRows()};if(Array.isArray(S.exp.tax))d.tax=S.exp.tax.slice();save("meta/expenses",function(){return S.db.doc("meta/expenses").set(d)})}
 var EX_NAMES=["수도세","공동전기","인터넷·TV","재산세","청소비","승강기 유지보수","소방 점검","화재보험","정화조","수선비"];
 function expCard(id){var ro=S.canWrite?"":" readonly",rs=[];(S.exp.rows||[]).forEach(function(r,i){if(r.bid===id)rs.push({r:r,i:i})});var mt=0;

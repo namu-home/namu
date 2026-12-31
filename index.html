@@ -691,7 +691,7 @@ var queue={},busy=0;
 function setSync(k,t){var e=$("#sync");e.className="sync "+k;e.lastChild.textContent=t}
 /* 앱 버전 지킴이: 화면을 오래 열어 둔 예전 버전이 새 칸(세금 기록·달별 금액 등)을 모르고 덮어쓰지 않게.
    새 버전이 meta/appver를 올리면, 그보다 낮은 버전 화면은 저장을 멈추고 새로고침을 안내 (2026-12-30) */
-var APPV=134;
+var APPV=135;
 function staleBar(){if(document.getElementById("stale-bar"))return;var d=document.createElement("div");d.id="stale-bar";d.className="stale-bar";d.innerHTML='⚠ 앱이 새 버전으로 바뀌었습니다. 예전 화면에서 저장하면 다른 내용이 지워질 수 있어 저장을 멈췄습니다. <button type="button" class="btn sm p" onclick="location.reload()">⟳ 새로고침</button>';document.body.appendChild(d)}
 function save(path,fn){
   if(S.stale){staleBar();toast("앱이 새 버전으로 바뀌어 저장하지 않았습니다. 새로고침해 주세요.",6000);return}
@@ -1134,7 +1134,8 @@ function openImport(){var inp=document.createElement("input");inp.type="file";in
       if(data&&data.patch){var cc=curCols(),pd2=[],miss=0;Object.keys(data.patch).forEach(function(col){var o=data.patch[col]||{};Object.keys(o).forEach(function(id){var cur=cc[col]&&cc[col][id];if(!cur){miss++;return}
           var m2=Object.assign({},cur,o[id]);if(stab(m2)!==stab(cur))pd2.push({col:col,id:id,k:"chg",data:m2,old:cur})})});
         IM={name:file.name,at:data.at||"",f:cc,diffs:pd2,del:false,busy:false,done:0};renderImport();if(miss)toast("앱에 없는 항목 "+miss+"개는 건너뜁니다.");return}
-      if(!data||!data.cols||!data.cols.units){toast("파일 안에 호실 데이터가 없습니다.");return}
+      if(data&&(data.kind==="namu-exp-mon"||data.kind==="namu-tax")){if(!S.canWrite){toast("저장 권한이 없습니다.");return}if(!S.got.exp){toast("지출 자료를 불러오는 중입니다. 잠시 뒤 다시 해 주세요.");return}exImport(data);return} /* 지출 파일을 백업 가져오기로 올려도 지출 불러오기로 넘김 */
+      if(!data||!data.cols||!data.cols.units){toast("파일 안에 호실 데이터가 없습니다. 백업 파일(NAMU_backup_…)이 맞는지 확인해 주세요. 수도세·전기·세금 파일은 지출 탭의 📥 달별 금액 불러오기로 올립니다.",7000);return}
       var f=data.cols;["buildings","units","ledgers","market","meta"].forEach(function(k){f[k]=f[k]||{}});
       var diffs=diffCols(f,curCols()).filter(function(d){return !(d.col==="meta"&&d.id!=="loans"&&d.id!=="expenses"&&d.id!=="hug"&&d.id!=="departed")});
       var fp=f.photos||{},pids=Object.keys(fp).filter(function(b){return fp[b]&&fp[b].data});
